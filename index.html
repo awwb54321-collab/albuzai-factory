@@ -1,150 +1,37 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
+<html lang="ar" dir="rtl" style="font-family:Arial,Helvetica,sans-serif;background:#e0f7fa;height:100vh;margin:0">
+<head><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>مترجم المفردات السودانية</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;600;700&family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+  <title>أفكار ألعاب</title>
   <style>
-    :root {
-      --bg: #f8f9fa;
-      --fg: #2c3e50;
-      --accent: #e91e63;
-      --card: #ffffff;
-      --border: #e0e0e0;
-      --success: #4caf50;
-      --warning: #ff9800;
-    }
-    
-    * {
-      font-family: 'Tajawal', sans-serif;
-    }
-    
-    body {
-      background: var(--bg);
-      color: var(--fg);
-    }
-    
-    .btn-primary {
-      background: var(--accent);
-      color: white;
-      transition: transform 0.2s;
-    }
-    
-    .btn-primary:hover {
-      transform: scale(1.05);
-    }
-    
-    .card {
-      background: var(--card);
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    }
-    
-    .arabic-text {
-      direction: rtl;
-    }
-    
-    .arabic-num {
-      font-family: 'Cairo', sans-serif;
-    }
+    .container{max-width:900px;margin:auto;padding:2rem;background:#fff;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.1)}
+    h1{color:#009688;margin-bottom:1rem}
+    .card{background:#e0f7fa;padding:1.5rem;margin:1rem 0;border-radius:8px;border-left:4px solid #009688}
+    .btn{display:inline-block;padding:0.8rem 1.2rem;background:#009688;color:#fff;border:none;border-radius:4px;cursor:pointer;text-decoration:none;margin:0.5rem 0}
+    .btn:hover{background:#00796b}
+    input{width:70%;padding:0.5rem;border:1px solid #ccc;border-radius:4px}
+    ul{list-style:none;padding:0}
+    li{background:#f5f5f5;padding:0.8rem;margin:0.5rem 0;border-radius:4px}
   </style>
 </head>
-<body class="min-h-screen p-4">
-  
-  <!-- Header -->
-  <header class="text-center mb-8 arabic-text">
-    <h1 class="text-3xl font-bold text-[var(--fg)] mb-2">📚 مترجم المفردات السودانية</h1>
-    <p class="text-lg text-gray-600">يعرب ويترجم الدارجة الشعبية بطريقة funny و مفيدة</p>
-  </header>
+<body dir="rtl">
+<div class="container">
+  <h1>🎮 أفكار ألعاب</h1>
+  <input type="text" id="gameInput" placeholder="اكتب فكرتك هنا">
+  <button class="btn" onclick="addGame()">إضافة فكرة</button>
+  <ul id="gameList"></ul>
+</div>
 
-  <!-- Main Content -->
-  <main class="max-w-3xl mx-auto">
-    
-    <!-- Input Section -->
-    <div class="card p-6 mb-6">
-      <h2 class="text-xl font-semibold text-[var(--accent)] mb-4 text-center">🔤 أدخل المفردة</h2>
-      <div class="space-y-3">
-        <textarea 
-          id="inputWord" 
-          placeholder="例如: بنك .. مراية .. شنو غيرو" 
-          class="w-full p-3 border border-[var(--border)] rounded-lg focus:outline-none focus:border-[var(--accent)]"
-          rows="2"
-        ></textarea>
-        
-        <div class="flex gap-3">
-          <button id="translateBtn" class="btn-primary flex-1 py-2 px-4 rounded-lg">
-            🔄 ترجم
-          </button>
-          <button id="clearBtn" class="py-2 px-4 rounded-lg border border-[var(--border)] hover:bg-[var(--bg)]">
-            🗑 مسح
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Result Section -->
-    <div id="resultSection" class="card p-6 mb-6 opacity-0 translateY-4 transition-all duration-300">
-      <h2 class="text-xl font-semibold text-[var(--accent)] mb-4 text-center">📖 النتيجة</h2>
-      <div id="result" class="text-lg leading-relaxed text-[var(--fg)] whitespace-pre-line"></div>
-    </div>
-
-    <!-- Examples Section -->
-    <div class="card p-6">
-      <h2 class="text-xl font-semibold text-[var(--accent)] mb-4 text-center">💡 أمثلة شائعة</h2>
-      <div class="grid grid-cols-2 gap-3">
-        <button class="p-3 text-left rounded-lg hover:bg-[var(--bg)] transition-colors" data-word="بندري">
-          <span class="font-medium">بندري</span>
-          <span class="text-sm text-gray-500">: رجُل غبي</span>
-        </button>
-        <button class="p-3 text-left rounded-lg hover:bg-[var(--bg)] transition-colors" data-word="شنو غيرو">
-          <span class="font-medium">شنو غيرو</span>
-          <span class="text-sm text-gray-500">: ماذا غير ذلك؟</span>
-        </button>
-        <button class="p-3 text-left rounded-lg hover:bg-[var(--bg)] transition-colors" data-word="كوشة">
-          <span class="font-medium">كوشة</span>
-          <span class="text-sm text-gray-500">: خفيفة الظل / ممزحة</span>
-        </button>
-        <button class="p-3 text-left rounded-lg hover:bg-[var(--bg)] transition-colors" data-word="الدُّلق">
-          <span class="font-medium">الدُّلق</span>
-          <span class="text-sm text-gray-500">: الخروج فجأة / الهرب</span>
-        </button>
-      </div>
-    </div>
-
-  </main>
-
-  <!-- Footer -->
-  <footer class="text-center mt-8 text-sm text-gray-500">
-    <p>تطبيق تحويل المفردات السودانية 🇸🇩</p>
-  </footer>
-
-  <script>
-    //ourdialect database
-    const dictionary = {
-      'بندري': {
-        arabic: 'رجل غبي أو مطوَّل',
-        english: 'A silly or long-faced person',
-        type: 'funny'
-      },
-      'شنو غيرو': {
-        arabic: 'ماذا غير ذلك؟ أو ما الهدف؟',
-        english: 'What else? Or what\'s the point?',
-        type: 'useful'
-      },
-      'كوشة': {
-        arabic: 'شيء خفيف الظل أو ممزح',
-        english: 'Something funny or amusing',
-        type: 'funny'
-      },
-      'الدُّلق': {
-        arabic: 'الخروج فجأة أو الهرب',
-        english: 'To exit suddenly or run away',
-        type: 'useful'
-      },
-      'زنقة': {
-        arabic: 'طريق ضيق أو alley',
-        english: 'A narrow street or alley',
-        type: 'useful'
-      },
+<script>
+  function addGame() {
+    const input = document.getElementById('gameInput');
+    const text = input.value.trim();
+    if (!text) return;
+    const li = document.createElement('li');
+    li.textContent = text;
+    document.getElementById('gameList').appendChild(li);
+    input.value = '';
+  }
+</script>
+</body>
+</html>
