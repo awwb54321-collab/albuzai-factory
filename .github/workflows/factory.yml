@@ -2,122 +2,92 @@ name: Build APK
 on:
   workflow_dispatch:
     inputs:
-      app_name:
-        description: App name
-        required: true
-        default: "تطبيقي"
+      app_name: {required: true}
+      build_id: {required: true}
+concurrency:
+  group: build-${{ inputs.build_id }}
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      APP_NAME: ${{ inputs.app_name }}
+      BUILD_ID: ${{ inputs.build_id }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-      - uses: gradle/actions/setup-gradle@v3
-      - name: Generate Android project
-        env:
-          APP_NAME: ${{ inputs.app_name }}
+      - name: Build APK fast (no Gradle)
         run: |
-          mkdir -p android/app/src/main/java/com/albuzai/myapp
-          mkdir -p android/app/src/main/assets
-          mkdir -p android/app/src/main/res/values
-          if [ -d www ]; then cp -r www/. android/app/src/main/assets/; fi
-          if [ ! -f android/app/src/main/assets/index.html ]; then
-            echo '<meta charset="utf-8"><h1>مصنع البزعي</h1><p>ارفع ملفك في مجلد www باسم index.html</p>' > android/app/src/main/assets/index.html
+          set -e
+          SDK=$ANDROID_HOME
+          JAR=$(ls $SDK/platforms/*/android.jar | sort -V | tail -1)
+          BT=$(ls -d $SDK/build-tools/* | sort -V | tail -1)
+          PKG=com.albuzai.app${BUILD_ID#app-}
+          PKGPATH=$(echo $PKG | tr . /)
+          mkdir -p src/$PKGPATH res/mipmap-xxxhdpi assets classes dex
+          cp index.html assets/index.html
+          if [ -s icon.png ]; then cp icon.png res/mipmap-xxxhdpi/ic_launcher.png; else
+            python3 -c "import zlib,struct; w=h=192; raw=b''.join(b'\x00'+b'\x0F\xBF\x8F\xFF'*w for _ in range(h)); c=lambda t,d: struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff); open('res/mipmap-xxxhdpi/ic_launcher.png','wb').write(b'\x89PNG\r\n\x1a\n'+c(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))+c(b'IDAT',zlib.compress(raw))+c(b'IEND',b''))"
           fi
-          cat > android/settings.gradle <<'EOF'
-          include ':app'
-          EOF
-          cat > android/build.gradle <<'EOF'
-          buildscript {
-              repositories { google(); mavenCentral() }
-              dependencies { classpath 'com.android.tools.build:gradle:8.5.2' }
-          }
-          allprojects { repositories { google(); mavenCentral() } }
-          EOF
-          cat > android/app/build.gradle <<'EOF'
-          apply plugin: 'com.android.application'
-          android {
-              namespace 'com.albuzai.myapp'
-              compileSdk 34
-              defaultConfig {
-                  applicationId 'com.albuzai.myapp'
-                  minSdk 24
-                  targetSdk 34
-                  versionCode 1
-                  versionName '1.0.0'
-              }
-          }
-          EOF
-          cat > android/app/src/main/res/values/strings.xml <<EOF
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources><string name="app_name">$APP_NAME</string></resources>
-          EOF
-          cat > android/app/src/main/AndroidManifest.xml <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <uses-permission android:name="android.permission.INTERNET"/>
-              <uses-permission android:name="android.permission.RECORD_AUDIO"/>
-              <uses-permission android:name="android.permission.CAMERA"/>
-              <application android:label="@string/app_name" android:icon="@android:drawable/sym_def_app_icon" android:usesCleartextTraffic="true" android:theme="@android:style/Theme.Material.NoActionBar">
-                  <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN"/>
-                          <category android:name="android.intent.category.LAUNCHER"/>
-                      </intent-filter>
-                  </activity>
-              </application>
+          cat > AndroidManifest.xml <<EOF
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="$PKG">
+            <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34"/>
+            <uses-permission android:name="android.permission.INTERNET"/>
+            <application android:label="$APP_NAME" android:icon="@mipmap/ic_launcher" android:usesCleartextTraffic="true" android:hardwareAccelerated="true">
+              <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
+                <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+              </activity>
+            </application>
           </manifest>
           EOF
-          cat > android/app/src/main/java/com/albuzai/myapp/MainActivity.java <<'EOF'
-          package com.albuzai.myapp;
-          import android.app.Activity;
-          import android.content.Intent;
-          import android.net.Uri;
-          import android.os.Bundle;
-          import android.webkit.*;
+          cat > src/$PKGPATH/MainActivity.java <<'JAVA'
+          package PKGPLACEHOLDER;
+          import android.app.*; import android.os.*; import android.webkit.*;
+          import android.content.*; import android.net.*;
           public class MainActivity extends Activity {
-              WebView web;
-              ValueCallback<Uri[]> picker;
-              protected void onCreate(Bundle b){
-                  super.onCreate(b);
-                  web=new WebView(this);
-                  setContentView(web);
-                  WebSettings s=web.getSettings();
-                  s.setJavaScriptEnabled(true);
-                  s.setDomStorageEnabled(true);
-                  s.setAllowFileAccess(true);
-                  s.setMediaPlaybackRequiresUserGesture(false);
-                  web.setWebViewClient(new WebViewClient());
-                  web.setWebChromeClient(new WebChromeClient(){
-                      public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> cb,FileChooserParams p){
-                          picker=cb;
-                          Intent i=p.createIntent();
-                          try{startActivityForResult(i,1);}catch(Exception e){picker=null;return false;}
-                          return true;
-                      }
-                      public void onPermissionRequest(PermissionRequest r){r.grant(r.getResources());}
-                  });
-                  web.loadUrl("file:///android_asset/index.html");
-              }
-              protected void onActivityResult(int req,int res,Intent data){
-                  super.onActivityResult(req,res,data);
-                  if(req==1&&picker!=null){
-                      picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res,data));
-                      picker=null;
-                  }
-              }
-              public void onBackPressed(){
-                  if(web.canGoBack())web.goBack();else super.onBackPressed();
-              }
+            WebView w; ValueCallback<Uri[]> cb;
+            public void onCreate(Bundle b){ super.onCreate(b);
+              w=new WebView(this); setContentView(w);
+              WebSettings s=w.getSettings();
+              s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
+              s.setAllowFileAccess(true); s.setMediaPlaybackRequiresUserGesture(false);
+              w.setWebViewClient(new WebViewClient(){
+                public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
+                  String u=r.getUrl().toString();
+                  if(u.startsWith("http")||u.startsWith("file")) return false;
+                  try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(u)));}catch(Exception e){}
+                  return true;
+                }});
+              w.setWebChromeClient(new WebChromeClient(){
+                public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> c,FileChooserParams p){
+                  cb=c; startActivityForResult(p.createIntent(),1); return true;
+                }});
+              w.setDownloadListener((url,ua,cd,mime,len)->{
+                DownloadManager.Request q=new DownloadManager.Request(Uri.parse(url));
+                q.setNotificationVisibility(1);
+                q.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,URLUtil.guessFileName(url,cd,mime));
+                ((DownloadManager)getSystemService(DOWNLOAD_SERVICE)).enqueue(q);
+              });
+              w.loadUrl("file:///android_asset/index.html");
+            }
+            protected void onActivityResult(int r,int c,Intent d){
+              if(cb!=null){cb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(c,d));cb=null;}
+            }
+            public void onBackPressed(){ if(w.canGoBack()) w.goBack(); else super.onBackPressed(); }
           }
-          EOF
-      - name: Build APK
-        working-directory: android
-        run: gradle assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
-        with:
-          name: app-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          JAVA
+          sed -i "s|PKGPLACEHOLDER|$PKG|" src/$PKGPATH/MainActivity.java
+          $BT/aapt2 compile --dir res -o res.zip
+          $BT/aapt2 link -o app-unsigned.apk -I $JAR --manifest AndroidManifest.xml -A assets res.zip
+          javac -cp $JAR -d classes src/$PKGPATH/MainActivity.java
+          $BT/d8 --lib $JAR --output dex $(find classes -name '*.class')
+          cd dex && zip -q ../app-unsigned.apk classes.dex && cd ..
+          $BT/zipalign -f 4 app-unsigned.apk app-aligned.apk
+          keytool -genkeypair -keystore debug.keystore -storepass android -keypass android -alias d -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Albuzai" >/dev/null 2>&1
+          $BT/apksigner sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android --out app.apk app-aligned.apk
+      - name: Upload direct download
+        run: |
+          gh release create "$BUILD_ID" app.apk --repo "$GITHUB_REPOSITORY" --title "$APP_NAME" --notes "$APP_NAME" || \
+          gh release upload "$BUILD_ID" app.apk --repo "$GITHUB_REPOSITORY" --clobber
