@@ -1,584 +1,83 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html dir="rtl" lang="ar" style="background: #e0f7fa;">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مصنع البزعي - صانع التطبيقات</title>
-<style>
-*{box-sizing:border-box;font-family:sans-serif}
-body{margin:0;background:linear-gradient(180deg,#0a1f44,#071633);color:#eef6ff;padding:16px;min-height:100vh}
-h1{text-align:center;margin:6px 0 2px;font-size:28px}
-h1 .g{color:#22c55e}
-.sub{text-align:center;color:#7dd3fc;margin-bottom:16px}
-#steps{display:flex;justify-content:space-between;margin:10px 2px 18px}
-.step{text-align:center;width:19%}
-.circle{width:56px;height:56px;border-radius:50%;background:#122a55;color:#7dd3fc;
- display:flex;align-items:center;justify-content:center;font-size:25px;margin:0 auto;
- border:3px solid #1e3a6e;transition:.3s}
-.step small{display:block;margin-top:6px;color:#7dd3fc;font-size:12px;line-height:1.4}
-.step.on .circle{background:linear-gradient(135deg,#22c55e,#14b8a6);color:#fff;border-color:#22c55e;transform:scale(1.15)}
-.step.on small{color:#22c55e;font-weight:bold}
-.step.done .circle{background:#14b8a6;color:#fff;border-color:#14b8a6}
-.step.done small{color:#5eead4}
-.card{display:none;background:#ffffff12;border:1px solid #ffffff22;border-radius:22px;padding:18px}
-.card.on{display:block}
-.card h2{margin:0 0 6px;font-size:21px}
-.card p{color:#a5c8e8;line-height:1.8;margin:0 0 12px}
-textarea,input{width:100%;padding:15px;border-radius:14px;border:1px solid #1e3a6e;background:#0a1f44;color:#fff;font-size:16px}
-label{display:block;margin:14px 0 6px;color:#bae6fd;font-size:14px}
-.btn{width:100%;padding:17px;border:0;border-radius:14px;background:linear-gradient(90deg,#22c55e,#14b8a6);color:#04241a;font-size:18px;font-weight:bold;margin-top:14px}
-.btn.light{background:#122a55;color:#5eead4}
-.btn.green{background:#22c55e;color:#04241a}
-.btn.red{background:#dc2626;color:#fff}
-.btn:disabled{opacity:.5}
-.or{text-align:center;color:#7dd3fc;margin:16px 0 4px}
-.state{white-space:pre-wrap;line-height:1.9;color:#5eead4;margin-top:12px}
-iframe{width:100%;height:430px;border:1px solid #1e3a6e;border-radius:16px;background:#fff;margin-top:10px}
-#barWrap{display:none;background:#122a55;border-radius:14px;height:24px;overflow:hidden;margin-top:14px}
-#bar{height:100%;width:0;background:linear-gradient(90deg,#22c55e,#14b8a6);transition:width .5s;text-align:center;color:#fff;font-weight:bold;font-size:13px;line-height:24px}
-.three{display:flex;gap:10px;margin-top:14px}
-.three button{flex:1;padding:18px 4px;border-radius:16px;text-align:center;font-weight:bold;border:0;font-size:16px}
-.ico{font-size:30px;display:block;margin-bottom:5px}
-#toast{display:none;position:fixed;bottom:36px;right:50%;transform:translateX(50%);background:#22c55e;color:#04241a;padding:13px 20px;border-radius:16px;font-weight:bold;z-index:99;white-space:nowrap}
-#iconPrev{width:88px;height:88px;border-radius:24px;object-fit:cover;display:none;margin:10px auto}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة الاستثمار</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Cairo', 'Tahoma', sans-serif; background: #e0f7fa; min-height: 100vh; padding: 20px; direction: rtl; }
+        .container { max-width: 800px; margin: 0 auto; }
+        h1 { text-align: center; color: #009688; margin-bottom: 20px; font-size: 24px; }
+        .game-board { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .character { width: 80px; height: 80px; border-radius: 50%; background: #009688; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; font-weight: bold; }
+        .invest-section { margin: 20px 0; }
+        .invest-section label { display: block; margin-bottom: 5px; color: #006666; font-weight: bold; }
+        .invest-section input { width: 100%; padding: 10px; border: 2px solid #b2dfdb; border-radius: 8px; font-size: 16px; }
+        .invest-btn { width: 100%; padding: 12px; background: #009688; color: white; border: none; border-radius: 8px; font-size: 18px; cursor: pointer; margin-top: 10px; transition: background 0.3s; }
+        .invest-btn:hover { background: #00796b; }
+        .result { padding: 15px; border-radius: 10px; margin: 20px 0; text-align: center; font-weight: bold; font-size: 18px; }
+        .profit { background: #c8e6c9; color: #2e7d32; }
+        .loss { background: #ffcdd2; color: #c62828; }
+        .balance { text-align: center; margin: 20px 0; padding: 10px; background: #e8f5e9; border-radius: 10px; }
+        .history { height: 150px; overflow-y: auto; margin-top: 20px; }
+        .history-item { padding: 8px; border-bottom: 1px solid #b2dfdb; font-size: 14px; }
+        .btn-change { width: 100%; padding: 10px; background: #ffb300; color: #111; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 10px; transition: background 0.3s; }
+        .btn-change:hover { background: #e68a00; }
+    </style>
 </head>
 <body>
-<div id="toast"></div>
-<h1>🏭 <span class="g">مصنع البزعي</span></h1>
-<div class="sub">صانع التطبيقات، خمس خطوات بس وتطبيقك جاهز 😊</div>
+    <div class="container">
+        <h1>📈 لعبة الاستثمار</h1>
+        
+        <div class="game-board">
+            <div class="character" id="character">👤</div>
+            <div class="balance" id="balance">رصيدك: 1000 دولار</div>
+            
+            <div class="invest-section">
+                <label>مبلغ الاستثمار:</label>
+                <input type="number" id="investAmount" min="10" value="100" placeholder="ادخل المبلغ">
+                <button class="invest-btn" id="investBtn">استثمار</button>
+                <button class="btn-change" id="changeCharBtn">تغيير الشخصية</button>
+            </div>
+            
+            <div class="result" id="result"></div>
+            
+            <div class="history">
+                <div style="padding: 10px; color: #555; font-size: 12px;">تاريخ المعاملات:</div>
+                <div id="historyList"></div>
+            </div>
+        </div>
+    </div>
 
-<div id="steps">
-<div class="step on" id="st1"><div class="circle">💡</div><small>اكتب فكرتك</small></div>
-<div class="step" id="st2"><div class="circle">✨</div><small>حوّلها لكود</small></div>
-<div class="step" id="st3"><div class="circle">🌐</div><small>HTML جاهز</small></div>
-<div class="step" id="st4"><div class="circle">🔧</div><small>حلّل وحسّن</small></div>
-<div class="step" id="st5"><div class="circle">📱</div><small>حوّل لأندرويد</small></div>
-</div>
-
-<div class="card on" id="card1">
-<h2>💡 اكتب فكرتك</h2>
-<p>صِف التطبيق الدايرو بكلامك العادي، والباقي علينا</p>
-<textarea id="idea" rows="4" placeholder="مثال: دفتر ديون أسجّل فيهو منو مديون لي ومنو أنا مديون ليهو"></textarea>
-<button class="btn" onclick="goStep2()">التالي: حوّلها لكود ✨</button>
-<div class="or">ما داير تكتب؟ عندك جاهز؟ 👇</div>
-<button class="btn light" onclick="$('upFile').click()">📄 حمّل ملف HTML جاهز</button>
-<button class="btn light" onclick="$('upCode').click()">💻 حمّل كود جاهز</button>
-<button class="btn red" onclick="clearAll()">🗑️ مسح الكل</button>
-<input id="upFile" type="file" accept=".html,text/html" style="display:none">
-<input id="upCode" type="file" accept=".html,.txt,text/html,text/plain" style="display:none">
-<div class="state" id="state1"></div>
-</div>
-
-<div class="card" id="card2">
-<h2>✨ قاعد يحوّل فكرتك لكود</h2>
-<p id="ideaEcho"></p>
-<div class="state" id="state2">استنى شوية... ⏳</div>
-<button class="btn light" onclick="go(1)">⬅️ رجوع للفكرة</button>
-<button class="btn red" onclick="clearAll()">🗑️ مسح الكل</button>
-</div>
-
-<div class="card" id="card3">
-<h2>🌐 ده تطبيقك HTML</h2>
-<p>جرّبو هنا زي ما حيشتغل في التلفون بالضبط</p>
-<iframe id="preview"></iframe>
-<label>داير تعدّل الكود براك؟</label>
-<textarea id="code" rows="8" dir="ltr" style="font-size:12px"></textarea>
-<button class="btn light" onclick="refreshPreview()">👁️ حدّث المعاينة</button>
-<button class="btn" onclick="goStep4()">التالي: حلّل المشاكل وحسّن 🔧</button>
-<button class="btn light" onclick="skipAnalyze()">تخطّي التحليل، امشي للأندرويد 📱</button>
-<button class="btn red" onclick="clearAll()">🗑️ مسح الكل</button>
-</div>
-
-<div class="card" id="card4">
-<h2>🔧 تحليل المشاكل والتحسين</h2>
-<p>بيفتّش الأخطاء ويصلّحها ويحسّن التطبيق براهو</p>
-<div class="state" id="state4">قاعد يحلّل... ⏳</div>
-<button class="btn" id="toStep5" onclick="go(5)" style="display:none">التالي: حوّل لأندرويد 📱</button>
-<button class="btn light" onclick="go(3)">⬅️ رجوع للمعاينة</button>
-<button class="btn red" onclick="clearAll()">🗑️ مسح الكل</button>
-</div>
-
-<div class="card" id="card5">
-<h2>📱 حوّل لأندرويد</h2>
-<p>سمّي تطبيقك واضغط الزر، وبيطلع ليك APK جاهز</p>
-<label>اسم التطبيق</label>
-<input id="appName" placeholder="اسم تطبيقك">
-<label>أيقونة التطبيق (اختياري)</label>
-<button class="btn light" onclick="$('icon').click()">🖼️ اختر صورة الأيقونة</button>
-<input id="icon" type="file" accept="image/*" style="display:none">
-<img id="iconPrev">
-<button class="btn light" onclick="aiIcon()">🎨 أيقونة بالذكاء</button>
-<label>المفتاح 🔑 <span onclick="newKey()" style="color:#5eead4;cursor:pointer">جديد</span></label>
-<input id="token" type="password" placeholder="الصق المفتاح مرة واحدة">
-<button class="btn green" id="buildBtn" onclick="build()">🚀 إنشاء تطبيق أندرويد</button>
-<div id="barWrap"><div id="bar">0%</div></div>
-<div class="state" id="state5"></div>
-<div id="result" style="display:none">
-<div style="text-align:center;font-size:20px;margin-top:16px">🎉 تطبيقك جاهز</div>
-<div class="three">
-<button onclick="installApp(appLink)" style="background:#22c55e;color:#04241a"><span class="ico">📲</span>تثبيت</button>
-<button onclick="altInstall()" style="background:#14b8a6;color:#fff"><span class="ico">⚡</span>تثبيت بديل</button>
-<button onclick="shareApp()" style="background:#122a55;color:#5eead4"><span class="ico">📤</span>مشاركة</button>
-</div>
-<button class="btn light" onclick="copyLink()">🔗 نسخ رابط</button>
-</div>
-<button class="btn red" onclick="clearAll()">🗑️ مسح الكل واصنع تطبيق تاني</button>
-</div>
-
-<script type="text/plain" id="yml">
-name: Build APK
-on:
-  workflow_dispatch:
-    inputs:
-      app_name: {required: true}
-      build_id: {required: true}
-      version_code: {required: true}
-concurrency:
-  group: build-${{ inputs.build_id }}
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    env:
-      APP_NAME: ${{ inputs.app_name }}
-      BUILD_ID: ${{ inputs.build_id }}
-      VERSION: ${{ inputs.version_code }}
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build APK fast (no Gradle)
-        run: |
-          set -e
-          SDK=$ANDROID_HOME
-          JAR=$(ls $SDK/platforms/*/android.jar | sort -V | tail -1)
-          BT=$(ls -d $SDK/build-tools/* | sort -V | tail -1)
-          PKG=com.albuzai.app${BUILD_ID#app-}
-          PKGPATH=$(echo $PKG | tr . /)
-          mkdir -p src/$PKGPATH res/mipmap-xxxhdpi assets classes dex
-          cp index.html assets/index.html
-          if [ -s icon.png ]; then cp icon.png res/mipmap-xxxhdpi/ic_launcher.png; else
-            python3 -c "import zlib,struct; w=h=192; raw=b''.join(b'\x00'+b'\x0A\x1F\x44\xFF'*w for _ in range(h)); c=lambda t,d: struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff); open('res/mipmap-xxxhdpi/ic_launcher.png','wb').write(b'\x89PNG\r\n\x1a\n'+c(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))+c(b'IDAT',zlib.compress(raw))+c(b'IEND',b''))"
-          fi
-          cat > AndroidManifest.xml <<EOF
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="$PKG" android:versionCode="$VERSION" android:versionName="1.$VERSION">
-            <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34"/>
-            <uses-permission android:name="android.permission.INTERNET"/>
-            <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
-            <application android:label="$APP_NAME" android:icon="@mipmap/ic_launcher" android:usesCleartextTraffic="true" android:hardwareAccelerated="true">
-              <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
-                <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
-              </activity>
-            </application>
-          </manifest>
-          EOF
-          cat > src/$PKGPATH/MainActivity.java <<'JAVA'
-          package PKGPLACEHOLDER;
-          import android.app.*; import android.os.*; import android.webkit.*;
-          import android.content.*; import android.net.*;
-          public class MainActivity extends Activity {
-            WebView w; ValueCallback<Uri[]> cb;
-            public void onCreate(Bundle b){ super.onCreate(b);
-              w=new WebView(this); setContentView(w);
-              WebSettings s=w.getSettings();
-              s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
-              s.setAllowFileAccess(true); s.setMediaPlaybackRequiresUserGesture(false);
-              w.setWebViewClient(new WebViewClient(){
-                public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
-                  String u=r.getUrl().toString();
-                  if(u.startsWith("http")||u.startsWith("file")) return false;
-                  try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(u)));}catch(Exception e){}
-                  return true;
-                }});
-              w.setWebChromeClient(new WebChromeClient(){
-                public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> c,FileChooserParams p){
-                  cb=c; startActivityForResult(p.createIntent(),1); return true;
-                }});
-              w.setDownloadListener((url,ua,cd,mime,len)->{
-                DownloadManager dm=(DownloadManager)getSystemService(DOWNLOAD_SERVICE);
-                DownloadManager.Request q=new DownloadManager.Request(Uri.parse(url));
-                q.setNotificationVisibility(1);
-                q.setTitle("قاعد ينزّل التطبيق");
-                q.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,URLUtil.guessFileName(url,cd,mime));
-                long id=dm.enqueue(q);
-                registerReceiver(new BroadcastReceiver(){
-                  public void onReceive(Context c,Intent i){
-                    if(i.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID,-1)!=id)return;
-                    unregisterReceiver(this);
-                    Uri uri=dm.getUriForDownloadedFile(id);
-                    if(uri==null)return;
-                    Intent install=new Intent(Intent.ACTION_VIEW);
-                    install.setDataAndType(uri,"application/vnd.android.package-archive");
-                    install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_ACTIVITY_NEW_TASK);
-                    try{startActivity(install);}catch(Exception e){}
-                  }
-                },new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
-              });
-              w.loadUrl("file:///android_asset/index.html");
-            }
-            protected void onActivityResult(int r,int c,Intent d){
-              if(cb!=null){cb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(c,d));cb=null;}
-            }
-            public void onBackPressed(){ if(w.canGoBack()) w.goBack(); else super.onBackPressed(); }
-          }
-          JAVA
-          sed -i "s|PKGPLACEHOLDER|$PKG|" src/$PKGPATH/MainActivity.java
-          $BT/aapt2 compile --dir res -o res.zip
-          $BT/aapt2 link -o app-unsigned.apk -I $JAR --manifest AndroidManifest.xml -A assets res.zip
-          javac -cp $JAR -d classes src/$PKGPATH/MainActivity.java
-          $BT/d8 --lib $JAR --output dex $(find classes -name '*.class')
-          cd dex && zip -q ../app-unsigned.apk classes.dex && cd ..
-          $BT/zipalign -f 4 app-unsigned.apk app-aligned.apk
-          if [ ! -s debug.keystore ]; then
-            keytool -genkeypair -keystore debug.keystore -storepass android -keypass android -alias d -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Albuzai" >/dev/null 2>&1
-            git config user.name factory; git config user.email factory@albuzai
-            git add debug.keystore && git commit -m "save signing key" && git push || true
-          fi
-          $BT/apksigner sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android --out app.apk app-aligned.apk
-      - name: Upload direct download
-        run: |
-          cp app.apk app-$VERSION.apk
-          cp index.html code-$VERSION.html
-          gh release create "$BUILD_ID" app-$VERSION.apk code-$VERSION.html --repo "$GITHUB_REPOSITORY" --title "$APP_NAME" --notes "$APP_NAME" || \
-          gh release upload "$BUILD_ID" app-$VERSION.apk code-$VERSION.html --repo "$GITHUB_REPOSITORY" --clobber
-</script>
-
-<script>
-const $=id=>document.getElementById(id);
-const OWNER='awwb54321-collab',REPO='albuzai-factory',WF='factory.yml';
-let appLink='',iconFile=null,building=false;
-function toast(m){
- const t=$('toast');t.textContent=m;t.style.display='block';
- clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',5000);
-}
-function go(n){
- for(let i=1;i<=5;i++){
-  $('card'+i).classList.toggle('on',i===n);
-  $('st'+i).className='step'+(i<n?' done':i===n?' on':'');
-  $('st'+i).querySelector('.circle').textContent=
-   i<n?'✓':['💡','✨','🌐','🔧','📱'][i-1];
- }
- window.scrollTo(0,0);
-}
-function clearAll(){
- if(building)return alert('البناء شغال، استنى يخلص أول ⏳');
- if(!confirm('تمسح كلو وتبدأ من جديد؟'))return;
- $('idea').value='';$('code').value='';$('appName').value='';
- $('upFile').value='';$('upCode').value='';$('icon').value='';
- $('preview').srcdoc='';
- $('iconPrev').style.display='none';$('iconPrev').src='';
- $('state1').textContent='';$('state2').textContent='';
- $('state4').textContent='';$('state5').textContent='';
- $('ideaEcho').textContent='';
- $('result').style.display='none';
- $('barWrap').style.display='none';
- $('toStep5').style.display='none';
- iconFile=null;appLink='';
- go(1);
- toast('اتمسح كلو 🗑️ ابدأ من جديد');
-}
-function refreshPreview(){$('preview').srcdoc=$('code').value}
-function setCode(code,name){
- $('code').value=code;
- refreshPreview();
- if(name)$('appName').value=name;
- go(3);
-}
-async function loadReady(f){
- if(!f)return;
- const text=await f.text();
- if(!text.includes('<')){
-  $('state1').textContent='الملف ده ما فيهو كود HTML ⚠️ اختار ملف تاني';
-  return;
- }
- toast('اتحمّل '+f.name+' ✅');
- setCode(text,f.name.replace(/\.(html|txt)$/i,''));
-}
-$('upFile').onchange=e=>loadReady(e.target.files[0]);
-$('upCode').onchange=e=>loadReady(e.target.files[0]);
-async function aiText(system,user,ms){
- const ctrl=new AbortController();
- setTimeout(()=>ctrl.abort(),ms||50000);
- const r=await fetch('https://text.pollinations.ai/',{
-  method:'POST',signal:ctrl.signal,
-  headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({model:'openai-fast',messages:[
-   {role:'system',content:system},{role:'user',content:user}]})});
- if(!r.ok)throw 0;
- return await r.text();
-}
-function cleanCode(t){
- let code=t.replace(/```html|```/g,'').trim();
- const i=code.indexOf('<!DOCTYPE');if(i>0)code=code.slice(i);
- if(!code.includes('<html'))return null;
- if(!code.includes('</html>'))code+='</body></html>';
- return code;
-}
-function localApp(idea){
- const name=idea.slice(0,25);
- let body='',js='';
- if(idea.includes('حاسبة')||idea.includes('حساب')){
-  body='<input id="d" readonly style="font-size:28px"><div class="grid">'
-  +'789/456*123-0.=+C'.split('').map(k=>'<button onclick="key(\''+k+'\')">'+k+'</button>').join('')+'</div>';
-  js="function key(k){const d=document.getElementById('d');if(k==='C')d.value='';"
-  +"else if(k==='='){try{d.value=eval(d.value)}catch(e){d.value='خطأ'}}else d.value+=k}";
- }else if(idea.includes('مسبحة')||idea.includes('تسبيح')||idea.includes('ذكر')){
-  body='<div id="c" style="font-size:66px;text-align:center">0</div>'
-  +'<button onclick="inc()" style="height:120px;border-radius:50%">سبّح</button>'
-  +'<button onclick="rst()">تصفير</button>';
-  js="let c=0;function inc(){document.getElementById('c').textContent=++c}"
-  +"function rst(){c=0;document.getElementById('c').textContent=0}";
- }else if(idea.includes('لعبة')||idea.includes('تخمين')){
-  body='<p>خمّن رقم من ١ لـ ١٠٠</p><input id="g" type="number">'
-  +'<button onclick="guess()">خمّن</button><p id="m"></p>';
-  js="const s=1+Math.floor(Math.random()*100);function guess(){const v=+document.getElementById('g').value;"
-  +"document.getElementById('m').textContent=v===s?'🎉 صاح!':v<s?'أكبر ⬆️':'أصغر ⬇️'}";
- }else{
-  body='<p style="line-height:1.9">'+idea+'</p>'
-  +'<textarea id="n" rows="9" placeholder="اكتب هنا..."></textarea>'
-  +'<button onclick="save()">حفظ</button>';
-  js="const n=document.getElementById('n');n.value=localStorage.getItem('data')||'';"
-  +"function save(){localStorage.setItem('data',n.value);alert('اتحفظ ✅')}";
- }
- return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">'
- +'<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+name+'</title>'
- +'<style>body{font-family:sans-serif;background:linear-gradient(180deg,#0a1f44,#071633);color:#eef6ff;padding:15px}'
- +'h1{text-align:center;color:#22c55e}input,textarea{width:100%;padding:12px;border-radius:14px;'
- +'border:1px solid #1e3a6e;background:#0a1f44;color:#fff;font-size:17px}'
- +'button{width:100%;padding:14px;margin-top:9px;border:0;border-radius:14px;'
- +'background:linear-gradient(90deg,#22c55e,#14b8a6);color:#04241a;font-size:18px;font-weight:bold}'
- +'.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px}'
- +'.grid button{margin:0;padding:16px 0}</style></head><body><h1>'+name+'</h1>'
- +body+'<script>'+js+'<\/script></body></html>';
-}
-async function goStep2(){
- const idea=$('idea').value.trim();
- if(!idea)return alert('اكتب فكرتك أول، أو حمّل ملف جاهز تحت');
- go(2);
- $('ideaEcho').textContent='فكرتك: '+idea;
- let code=null;
- for(let a=1;a<=3&&!code;a++){
-  $('state2').textContent='✨ الذكاء قاعد يكتب الكود... محاولة '+a+' من ٣ ⏳';
-  try{
-   code=cleanCode(await aiText(
-    'Output only one complete compact single-file HTML app under 200 lines. No explanation. Arabic RTL, dark navy and green theme.',
-    idea));
-  }catch(e){}
-  if(!code&&a<3){
-   $('state2').textContent='حصلت مشكلة، بيعالجها براهو وبيعيد... 🔧';
-   await new Promise(r=>setTimeout(r,3000));
-  }
- }
- if(!code){code=localApp(idea);toast('اتصنع الكود محلياً ✅')}
- else toast('الكود جاهز ✨');
- setCode(code,idea.slice(0,25));
-}
-function localFix(code){
- const fixes=[];
- if(!code.includes('<!DOCTYPE')){code='<!DOCTYPE html>\n'+code;fixes.push('ضفنا بداية الصفحة')}
- if(!code.includes('viewport')){
-  code=code.replace('<head>','<head><meta name="viewport" content="width=device-width,initial-scale=1">');
-  fixes.push('ضفنا مقاس الشاشة عشان يظهر صاح في التلفون');
- }
- if(!code.includes('charset')){
-  code=code.replace('<head>','<head><meta charset="UTF-8">');
-  fixes.push('ضفنا ترميز العربي عشان الحروف ما تطلع خربانة');
- }
- if(!code.includes('</body>')){code+='</body>';fixes.push('قفلنا جسم الصفحة')}
- if(!code.includes('</html>')){code+='</html>';fixes.push('قفلنا الصفحة')}
- return{code,fixes};
-}
-async function goStep4(){
- if(!$('code').value.trim())return alert('ما في كود نحلّلو');
- go(4);
- $('toStep5').style.display='none';
- let res=null;
- for(let a=1;a<=3&&!res;a++){
-  $('state4').textContent='🔧 قاعد يفتّش الأخطاء ويحسّن... محاولة '+a+' من ٣ ⏳';
-  try{
-   const t=await aiText(
-    'Expert HTML app reviewer. Fix all bugs, improve design and add small useful features, same purpose, one compact single-file Arabic RTL HTML app under 250 lines. Reply exact format: Arabic summary sections "🐞 الأخطاء الاتصلحت:" bullets, "✨ التحسينات:" bullets, line ===CODE===, then complete HTML only.',
-    'الكود:\n'+$('code').value.slice(0,9000),60000);
-   const p=t.split('===CODE===');
-   const code=cleanCode(p.length>1?p.slice(1).join('===CODE==='):t);
-   if(code)res={summary:p.length>1?p[0].replace(/```/g,'').trim():'',code};
-  }catch(e){}
-  if(!res&&a<3){
-   $('state4').textContent='حصلت مشكلة، بيعالجها براهو وبيعيد... 🔧';
-   await new Promise(r=>setTimeout(r,3000));
-  }
- }
- if(res){
-  $('code').value=res.code;refreshPreview();
-  $('state4').textContent=(res.summary||'اتحلّل واتصلّح ✅')+'\n\n✅ جاهز يتحوّل لأندرويد';
- }else{
-  const f=localFix($('code').value);
-  $('code').value=f.code;refreshPreview();
-  $('state4').textContent='الذكاء ما رد، فحصنا الكود محلياً 🔧\n'
-   +(f.fixes.length?f.fixes.map(x=>'• '+x).join('\n'):'• ما لقينا أخطاء، الكود سليم')
-   +'\n\n✅ جاهز يتحوّل لأندرويد';
- }
- $('toStep5').style.display='block';
- toast('التحليل خلص 🔧✅');
-}
-function skipAnalyze(){
- $('code').value=localFix($('code').value).code;
- go(5);
-}
-function aiIcon(){
- const name=($('appName').value||'تطبيقي').trim()||'تطبيقي';
- const c=document.createElement('canvas');c.width=c.height=512;
- const x=c.getContext('2d');
- const g=x.createLinearGradient(0,0,512,512);
- g.addColorStop(0,'#0a1f44');g.addColorStop(1,'#14b8a6');
- x.fillStyle=g;x.fillRect(0,0,512,512);
- x.fillStyle='#ffffff33';
- x.beginPath();x.arc(400,110,150,0,7);x.fill();
- x.beginPath();x.arc(90,430,120,0,7);x.fill();
- const emoji=/لعبة/.test(name)?'🎮':/حاسبة/.test(name)?'🧮':/مسبحة/.test(name)?'📿':
-  /مذك|دفتر|ديون/.test(name)?'📝':/ميمو|ذكاء|AI/i.test(name)?'🤖':'🏭';
- x.font='220px sans-serif';x.textAlign='center';x.textBaseline='middle';
- x.fillText(emoji,256,225);
- x.fillStyle='#fff';x.font='bold 54px sans-serif';
- x.fillText(name.slice(0,12),256,420);
- $('iconPrev').src=c.toDataURL('image/png');
- $('iconPrev').style.display='block';
- c.toBlob(b=>{iconFile=new File([b],'icon.png',{type:'image/png'})},'image/png');
- toast('اتصممت الأيقونة 🎨');
-}
-$('icon').onchange=e=>{
- const f=e.target.files[0];if(!f)return;
- const img=new Image();
- img.onload=()=>{
-  const c=document.createElement('canvas');c.width=c.height=256;
-  c.getContext('2d').drawImage(img,0,0,256,256);
-  $('iconPrev').src=c.toDataURL('image/jpeg',.8);
-  $('iconPrev').style.display='block';
-  c.toBlob(b=>{iconFile=new File([b],'icon.png',{type:'image/png'})},'image/png');
-  URL.revokeObjectURL(img.src);
-  toast('الأيقونة جاهزة 🖼️');
- };
- img.src=URL.createObjectURL(f);
-};
-const saved=localStorage.getItem('factory_token');
-if(saved)$('token').value=saved;
-function cleanToken(v){return v.trim().replace(/^Bearer\s+/i,'').replace(/["' ]/g,'')}
-function newKey(){
- window.open('https://github.com/settings/tokens/new?scopes=repo,workflow&description=AlbuzaiFactory','_blank');
- toast('أنشئ المفتاح وانسخو وارجع هنا 🔑');
-}
-document.addEventListener('visibilitychange',async()=>{
- if(document.hidden)return;
- try{
-  const t=cleanToken(await navigator.clipboard.readText());
-  if((t.startsWith('ghp_')||t.startsWith('github_pat_'))&&t!==$('token').value){
-   $('token').value=t;
-   localStorage.setItem('factory_token',t);
-   toast('اتلقط المفتاح واتحفظ 🔑✅');
-  }
- }catch(e){}
-});
-function progress(p){
- $('barWrap').style.display='block';
- $('bar').style.width=p+'%';$('bar').textContent=p+'%';
-}
-const b64=buf=>{let s='';const b=new Uint8Array(buf);
- for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));
- return btoa(s)};
-async function api(path,method='GET',body){
- const r=await fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+path,{
-  method,headers:{Authorization:'Bearer '+cleanToken($('token').value),
-  Accept:'application/vnd.github+json','Content-Type':'application/json'},
-  body:body?JSON.stringify(body):undefined});
- if(r.status===401)throw new Error('المفتاح غلط أو انتهى، اضغط جديد 🔑');
- if(r.status===403)throw new Error('المفتاح ناقص صلاحية، اضغط جديد 🔑');
- if(!r.ok)throw new Error('حصلت مشكلة '+r.status+'، جرّب تاني');
- return r.status===204?null:r.json();
-}
-async function upload(path,file){
- let sha;try{sha=(await api('/contents/'+path)).sha}catch(e){}
- await api('/contents/'+path,'PUT',{message:'upload '+path,
-  content:b64(await file.arrayBuffer()),sha});
-}
-async function ensureWorkflow(){
- const path='.github/workflows/'+WF;
- const want=$('yml').textContent.trim()+'\n';
- let sha,cur='';
- try{const f=await api('/contents/'+path);sha=f.sha;
-  cur=decodeURIComponent(escape(atob(f.content.replace(/\n/g,''))))}catch(e){}
- if(cur===want)return;
- await api('/contents/'+path,'PUT',{message:'factory update',
-  content:btoa(unescape(encodeURIComponent(want))),sha});
- await new Promise(r=>setTimeout(r,4000));
-}
-async function build(){
- if(building)return alert('البناء شغال، استنى يكمّل ⏳');
- const say=m=>{$('state5').textContent+=m+'\n'};
- try{
-  if(!$('token').value.trim())return alert('الصق المفتاح أول 🔑');
-  if(!$('appName').value.trim())return alert('سمّي تطبيقك أول');
-  if(!$('code').value.trim())return alert('ما في كود، ارجع للخطوة الأولى');
-  localStorage.setItem('factory_token',cleanToken($('token').value));
-  building=true;$('buildBtn').disabled=true;
-  $('result').style.display='none';
-  $('state5').textContent='بدأ البناء 🏭 ما تقفل التطبيق\n';
-  const buildId='app-'+Date.now();
-  const html=new File([$('code').value],'index.html',{type:'text/html'});
-  progress(10);
-  await ensureWorkflow();say('المصنع جاهز ✅');
-  await upload('index.html',html);progress(30);say('اترفع التطبيق ✅');
-  if(iconFile){await upload('icon.png',iconFile);say('اترفعت الأيقونة ✅')}
-  progress(45);
-  await api('/actions/workflows/'+WF+'/dispatches','POST',
-   {ref:'main',inputs:{app_name:$('appName').value,build_id:buildId,version_code:'1'}});
-  say('المصنع اشتغل 🚀');
-  let done=false;
-  for(let i=0;i<200&&!done;i++){
-   await new Promise(r=>setTimeout(r,3000));
-   progress(Math.min(95,50+Math.floor(i/2)));
-   try{
-    const rel=await api('/releases/tags/'+buildId);
-    const asset=rel.assets&&rel.assets.find(a=>a.name==='app-1.apk');
-    if(asset){
-     progress(100);done=true;
-     appLink=asset.browser_download_url;
-     $('result').style.display='block';
-     say('تم بنجاح 🎉 اضغط تثبيت وحيفتح مثبّت الحزم طوالي');
-     toast('تطبيقك جاهز 🎉');
-     if(navigator.vibrate)navigator.vibrate([200,100,200]);
-     $('result').scrollIntoView();
-    }
-   }catch(e){}
-  }
-  if(!done)say('طوّل شديد ⚠️ جرّب تاني بعد شوية');
- }catch(e){say('⚠️ '+e.message)}
- building=false;$('buildBtn').disabled=false;
-}
-function installApp(link){
- if(!link)return alert('ما في تطبيق جاهز لسه');
- toast('قاعد ينزّل... أول ما يخلص حيفتح المثبّت براهو 📲');
- location.href=link;
-}
-function altInstall(){
- if(!appLink)return alert('ما في تطبيق جاهز لسه');
- const mirrors=['https://ghfast.top/','https://gh-proxy.com/','https://mirror.ghproxy.com/'];
- const i=+(localStorage.getItem('mirror')||0)%mirrors.length;
- localStorage.setItem('mirror',i+1);
- toast('بيثبّت من مراية '+(i+1)+' ⚡ استنى المثبّت يفتح');
- location.href=mirrors[i]+appLink;
-}
-async function shareApp(){
- const name=$('appName').value||'تطبيقي';
- if(navigator.share){try{await navigator.share({title:name,
-  text:'جرّب تطبيق '+name+' 📱 من مصنع البزعي:',url:appLink})}catch(e){}}
- else copyLink();
-}
-async function copyLink(){
- try{await navigator.clipboard.writeText(appLink);alert('اتنسخ الرابط ✅')}
- catch(e){prompt('انسخ الرابط:',appLink)}
-}
-</script>
-</body>
-</html>
+    <script>
+        // Arabic investment game
+        let balance = 1000;
+        let character = '👤';
+        let history = [];
+        
+        const characters = ['👨', '👩', '👦', '👧'];
+        
+        function updateCharacter() {
+            character = characters[Math.floor(Math.random() * characters.length)];
+            document.getElementById('character').textContent = character;
+        }
+        
+        function showResult(message, type) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = `result ${type}`;
+            resultDiv.textContent = message;
+            
+            // Add to history
+            const timestamp = new Date().toLocaleTimeString('ar-EG', { hour12: false });
+            const entry = `${timestamp}: ${message}`;
+            history.unshift(entry);
+            if (history.length > 10) history.pop();
+            renderHistory();
+        }
+        
+        function renderHistory() {
+            const listDiv = document.getElementById('historyList');
+            listDiv.innerHTML = '';
+            history.forEach(item => {
+                const div = document</body></html>
