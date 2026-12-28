@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مذكراتي | أواب فتحي</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#f4f7ff;font-family:Arial,sans-serif;padding-bottom:90px}
+header{display:flex;justify-content:space-between;align-items:center;padding:15px;background:#111a30;border-bottom:1px solid #263653}
+header button{background:#1c2942;color:#dceaff;border:0;padding:10px;border-radius:12px}
+main{max-width:650px;margin:auto;padding:16px}
+.hero{text-align:center;padding:25px 10px}
+.logo{width:115px;height:115px;margin:auto;border-radius:35px;background:linear-gradient(145deg,#243b78,#17213b);display:grid;place-items:center;font-size:65px;box-shadow:0 0 35px #376bba55}
+h1{font-size:27px;margin:15px 0 5px}
+.sub{color:#8da7cc;font-size:14px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:22px}
+.card{background:#141f35;border:1px solid #263957;border-radius:20px;padding:20px 12px;text-align:center;min-height:170px}
+.card .ico{font-size:38px}
+.card h3{font-size:16px}
+.card p{font-size:12px;color:#9bb0d0;min-height:30px}
+button.primary{background:linear-gradient(110deg,#3678ed,#7659e9);border:0;color:white;padding:13px;border-radius:13px;width:100%;font-weight:bold}
+button.secondary{background:#263957;color:#e5efff;border:0;padding:12px;border-radius:12px;width:100%;margin-top:8px}
+.panel{display:none;background:#141f35;border:1px solid #263957;border-radius:18px;padding:18px;margin-top:18px}
+input,textarea,select{width:100%;background:#0c1528;color:white;border:1px solid #344663;padding:13px;border-radius:11px;margin:8px 0;font-size:15px}
+textarea{min-height:120px}
+label{display:block;color:#b6c9e7;margin-top:10px;font-size:14px}
+.result{background:#0d1930;padding:14px;border-radius:12px;margin-top:12px;line-height:1.8;white-space:pre-wrap}
+.lesson{background:#1c2b46;padding:13px;border-radius:12px;margin:9px 0}
+#assistant{position:fixed;bottom:22px;left:20px;width:64px;height:64px;border:2px solid #8294ff;border-radius:50%;background:linear-gradient(140deg,#4285f4,#a142f4,#e65dbb);color:white;font-size:30px;box-shadow:0 0 25px #8069f588}
+.small{font-size:12px;color:#8da7cc}
+</style>
+</head>
+<body>
+
+<header>
+<button onclick="info('التعليمات','ارفع مذكرتك أو أضف درساً، ثم ابدأ المذاكرة والاختبارات.')">📘 التعليمات</button>
+<button onclick="info('المبرمج','تطوير وبرمجة أواب فتحي')">👨‍💻 المبرمج</button>
+<button onclick="info('الإعدادات','إصدار مذكراتي 5.0.0')">⚙️ الإعدادات</button>
+</header>
+
+<main>
+<section class="hero">
+<div class="logo">🤖</div>
+<h1>مذكراتي</h1>
+<div class="sub">تطوير وبرمجة أواب فتحي</div>
+<p class="small">رفيقك في الفهم والمذاكرة والنجاح 📚</p>
+</section>
+
+<div class="cards">
+<div class="card">
+<div class="ico">📄</div>
+<h3>إضافة ملف PDF</h3>
+<p>ارفع المذكرة وحدد موعد الامتحان</p>
+<button class="primary" onclick="document.getElementById('pdf').click()">رفع المذكرة</button>
+<input hidden id="pdf" type="file" accept=".pdf,application/pdf" onchange="pdfSelected(this)">
+</div>
+<div class="card">
+<div class="ico">📚</div>
+<h3>إضافة درس</h3>
+<p>اكتب الدرس أو ارفع فيديو أو ملفاً</p>
+<button class="primary" onclick="show('lessonPanel')">إضافة درس</button>
+</div>
+</div>
+
+<section class="panel" id="examPanel">
+<h3>📅 إعداد الامتحان</h3>
+<div id="pdfName" class="small"></div>
+<label>موعد الامتحان</label>
+<input type="date" id="examDate" value="2027-01-20">
+<label>الدرجة المستهدفة</label>
+<input type="number" id="target" value="4" min="1">
+<label>ساعات المذاكرة يومياً</label>
+<input type="number" id="hours" value="3" min="1">
+<button class="primary" onclick="createPlan()">إنشاء خطة المذاكرة</button>
+<div class="result" id="plan"></div>
+</section>
+
+<section class="panel" id="lessonPanel">
+<h3>➕ إضافة درس جديد</h3>
+<label>اسم الدرس</label>
+<input id="lessonName" placeholder="مثلاً: الجذور الصم">
+<label>محتوى الدرس</label>
+<textarea id="lessonText" placeholder="اكتب محتوى الدرس هنا..."></textarea>
+<label>أو ارفع فيديو / ملف درس</label>
+<input id="lessonFile" type="file" accept="video/*,.pdf,.txt,audio/*">
+<p class="small">يمكن حفظ الفيديو أو الملف في التطبيق، لكن استخراج محتوى PDF والفيديو يحتاج معالجة إضافية.</p>
+<button class="primary" onclick="saveLesson()">حفظ الدرس</button>
+</section>
+
+<section class="panel" id="studyPanel">
+<h3>🎓 دروسي ومراجعتي</h3>
+<div id="lessonList"></div>
+</section>
+
+<section class="panel" id="infoPanel">
+<h3 id="infoTitle"></h3>
+<div id="infoText" class="result"></div>
+<button class="secondary" onclick="hideAll()">إغلاق</button>
+</section>
+</main>
+
+<button id="assistant" onclick="askAssistant()">✦</button>
+
+<script>
+let lessons=JSON.parse(localStorage.getItem("lessons_v5")||"[]");
+let selectedPDF=null;
+let current=-1;
+
+function show(id){
+hideAll();
+document.getElementById(id).style.display="block";
+}
+function hideAll(){
+document.querySelectorAll(".panel").forEach(x=>x.style.display="none");
+}
+function info(title,text){
+show("infoPanel");
+document.getElementById("infoTitle").textContent=title;
+document.getElementById("infoText").textContent=text;
+}
+function pdfSelected(input){
+if(!input.files.length)return;
+selectedPDF=input.files[0];
+document.getElementById("pdfName").textContent="الملف المختار: "+selectedPDF.name;
+show("examPanel");
+}
+function createPlan(){
+let date=new Date(document.getElementById("examDate").value+"T23:59:00");
+let days=Math.max(0,Math.ceil((date-new Date())/86400000));
+let hours=Number(document.getElementById("hours").value)||1;
+let target=document.getElementById("target").value;
+document.getElementById("plan").textContent=
+"تم إعداد خطة المذاكرة 📚\n"+
+"الامتحان: "+document.getElementById("examDate").value+
+"\nالأيام المتبقية: "+days+
+"\nالدرجة المستهدفة: "+target+
+"\nالمذاكرة اليومية: "+hours+" ساعة"+
+"\n\nالخطة:\n"+
+"1. قراءة وفهم الدرس.\n"+
+"2. تلخيص أهم المعلومات.\n"+
+"3. حل أسئلة بعد كل درس.\n"+
+"4. مراجعة الأخطاء.\n"+
+"5. اختبار شامل قبل الامتحان.";
+}
+function saveLesson(){
+let name=document.getElementById("lessonName").value.trim();
+let content=document.getElementById("lessonText").value.trim();
+let file=document.getElementById("lessonFile").files[0];
+if(!name||(!content&&!file)){
+alert("اكتب اسم الدرس وأضف محتواه أو ملفه.");
+return;
+}
+let summary=content.split(/[.!؟\n]/).filter(x=>x.trim().length>5).slice(0,5).join("\n• ");
+let lesson={name,content,summary,done:false,fileName:file?file.name:""};
+lessons.push(lesson);
+localStorage.setItem("lessons_v5",JSON.stringify(lessons));
+document.getElementById("lessonName").value="";
+document.getElementById("lessonText").value="";
+document.getElementById("lessonFile").value="";
+showLesson(lessons.length-1);
+}
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function showLesson(index){
+current=index;
+let l=lessons[index];
+show("studyPanel");
+let html="<div class='lesson'><h3>"+escapeHTML(l.name)+"</h3>";
+if(l.fileName)html+="<p class='small'>الملف: "+escapeHTML(l.fileName)+"</p>";
+html+="<h4>📖 محتوى الدرس</h4><p>"+escapeHTML(l.content||"لم تتم إضافة نص للدرس.")+"</p>";
+html+="<h4>ملخص الدرس</h4><p>"+escapeHTML(l.summary||"أضف نص الدرس للحصول على ملخص.")+"</p></div>";
+html+="<button class='primary' onclick='speak()'>🔊 استمع للدرس</button>";
+html+="<button class='secondary' onclick='quiz()'>📝 اختبر فهمك</button>";
+html+="<button class='secondary' onclick='showAllLessons()'>📚 قائمة الدروس</button>";
+html+="<div id='quizArea'></div>";
+html+="<p>"+(l.done?"✅ اجتزت الدرس":"⏳ الدرس لم يجتز الاختبار بعد")+"</p>";
+document.getElementById("lessonList").innerHTML=html;
+}
+function showAllLessons(){
+let html="";
+lessons.forEach((l,i)=>{
+html+="<div class='lesson'><b>"+(i+1)+". "+escapeHTML(l.name)+"</b> "+(l.done?"✅":"")+
+"<button class='secondary' onclick='showLesson("+i+")'>فتح الدرس</button></div>";
+});
+document.getElementById("lessonList").innerHTML=html;
+}
+function speak(){
+let text=lessons[current].content;
+if(!text){alert("لا يوجد نص للقراءة الصوتية.");return;}
+let speech=new SpeechSynthesisUtterance(text);
+speech.lang="ar-SA";
+speechSynthesis.cancel();
+speechSynthesis.speak(speech);
+}
+function quiz(){
+let l=lessons[current];
+let sentences=l.content.split(/[.!؟\n]/).filter(x=>x.trim().length>10).slice(0,3);
+if(!sentences.length){alert("أضف نص الدرس أولاً لإنشاء الاختبار.");return;}
+let html="<h3>اختبار الدرس</h3>";
+sentences.forEach((q,i)=>{
+html+="<div class='lesson'><b>السؤال "+(i+1)+"</b><p>"+escapeHTML(q)+"</p><textarea placeholder='اكتب شرحك للنقطة'></textarea></div>";
+});
+html+="<button class='primary' onclick='finishQuiz()'>تسليم الإجابات</button>";
+document.getElementById("quizArea").innerHTML=html;
+}
+function finishQuiz(){
+let answers=[...document.querySelectorAll("#quizArea textarea")];
+let filled=answers.filter(a=>a.value.trim().length>10).length;
+let score=Math.round(filled/answers.length*100);
+if(score>=70){
+lessons[current].done=true;
+localStorage.setItem("lessons_v5",JSON.stringify(lessons));
+alert("أحسنت! أكملت الإجابات بنسبة "+score+"%.");
+if(lessons[current+1])showLesson(current+1);
+else showLesson(current);
+}else alert("أكمل إجاباتك وراجع الدرس. نسبة إكمال الإجابات "+score+"%.");
+}
+function askAssistant(){
+let q=prompt("مرحباً بك في مساعد مذكراتي ✦\nاكتب سؤالك:");
+if(!q)return;
+let nums=q.match(/-?\d+(\.\d+)?/g);
+let answer="أنا مساعدك المحلي. أستطيع مساعدتك في تنظيم المذاكرة والحسابات البسيطة. الشرح الذكي والترجمة المتقدمة يحتاجان اتصالاً بخدمة ذكاء اصطناعي.";
+if(/جمع|زائد/.test(q)&&nums&&nums.length>=2)answer="الناتج: "+nums.reduce((a,b)=>a+Number(b),0);
+else if(/طرح|ناقص/.test(q)&&nums&&nums.length>=2)answer="الناتج: "+(Number(nums[0])-Number(nums[1]));
+else if(/ضرب/.test(q)&&nums&&nums.length>=2)answer="الناتج: "+nums.reduce((a,b)=>a*Number(b),1);
+else if(/خطة|مذاكرة|امتحان/.test(q))answer="ابدأ بالدرس الأصعب، ذاكر 40 دقيقة واسترح 10 دقائق، ثم اختبر نفسك وسجل نقاط ضعفك.";
+alert(answer);
+}
+showAllLessons();
+</script>
+</body>
+</html>
