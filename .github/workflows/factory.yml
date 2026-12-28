@@ -37,6 +37,7 @@ jobs:
           <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="$PKG" android:versionCode="$VERSION" android:versionName="1.$VERSION">
             <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34"/>
             <uses-permission android:name="android.permission.INTERNET"/>
+            <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
             <application android:label="$APP_NAME" android:icon="@mipmap/ic_launcher" android:usesCleartextTraffic="true" android:hardwareAccelerated="true">
               <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
                 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
@@ -67,10 +68,24 @@ jobs:
                   cb=c; startActivityForResult(p.createIntent(),1); return true;
                 }});
               w.setDownloadListener((url,ua,cd,mime,len)->{
+                DownloadManager dm=(DownloadManager)getSystemService(DOWNLOAD_SERVICE);
                 DownloadManager.Request q=new DownloadManager.Request(Uri.parse(url));
                 q.setNotificationVisibility(1);
+                q.setTitle("قاعد ينزّل التطبيق");
                 q.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,URLUtil.guessFileName(url,cd,mime));
-                ((DownloadManager)getSystemService(DOWNLOAD_SERVICE)).enqueue(q);
+                long id=dm.enqueue(q);
+                registerReceiver(new BroadcastReceiver(){
+                  public void onReceive(Context c,Intent i){
+                    if(i.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID,-1)!=id)return;
+                    unregisterReceiver(this);
+                    Uri uri=dm.getUriForDownloadedFile(id);
+                    if(uri==null)return;
+                    Intent install=new Intent(Intent.ACTION_VIEW);
+                    install.setDataAndType(uri,"application/vnd.android.package-archive");
+                    install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_ACTIVITY_NEW_TASK);
+                    try{startActivity(install);}catch(Exception e){}
+                  }
+                },new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
               });
               w.loadUrl("file:///android_asset/index.html");
             }
