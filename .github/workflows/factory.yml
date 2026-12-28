@@ -31,7 +31,7 @@ jobs:
           mkdir -p src/$PKGPATH res/mipmap-xxxhdpi assets classes dex
           cp index.html assets/index.html
           if [ -s icon.png ]; then cp icon.png res/mipmap-xxxhdpi/ic_launcher.png; else
-            python3 -c "import zlib,struct; w=h=192; raw=b''.join(b'\x00'+b'\x02\x88\xD1\xFF'*w for _ in range(h)); c=lambda t,d: struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff); open('res/mipmap-xxxhdpi/ic_launcher.png','wb').write(b'\x89PNG\r\n\x1a\n'+c(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))+c(b'IDAT',zlib.compress(raw))+c(b'IEND',b''))"
+            python3 -c "import zlib,struct; w=h=192; raw=b''.join(b'\x00'+b'\x0F\xBF\x8F\xFF'*w for _ in range(h)); c=lambda t,d: struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff); open('res/mipmap-xxxhdpi/ic_launcher.png','wb').write(b'\x89PNG\r\n\x1a\n'+c(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))+c(b'IDAT',zlib.compress(raw))+c(b'IEND',b''))"
           fi
           cat > AndroidManifest.xml <<EOF
           <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="$PKG" android:versionCode="$VERSION" android:versionName="1.$VERSION">
