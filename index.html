@@ -1,202 +1,150 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>لعبة الاستثمار</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مترجم المفردات السودانية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;600;700&family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --fg: #2c3e50;
+      --accent: #e91e63;
+      --card: #ffffff;
+      --border: #e0e0e0;
+      --success: #4caf50;
+      --warning: #ff9800;
+    }
+    
+    * {
+      font-family: 'Tajawal', sans-serif;
+    }
+    
+    body {
+      background: var(--bg);
+      color: var(--fg);
+    }
+    
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      transition: transform 0.2s;
+    }
+    
+    .btn-primary:hover {
+      transform: scale(1.05);
+    }
+    
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    
+    .arabic-text {
+      direction: rtl;
+    }
+    
+    .arabic-num {
+      font-family: 'Cairo', sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-4">
+  
+  <!-- Header -->
+  <header class="text-center mb-8 arabic-text">
+    <h1 class="text-3xl font-bold text-[var(--fg)] mb-2">📚 مترجم المفردات السودانية</h1>
+    <p class="text-lg text-gray-600">يعرب ويترجم الدارجة الشعبية بطريقة funny و مفيدة</p>
+  </header>
 
-        body {
-            font-family: 'Segoe UI', Tahoma, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0, #16213e 50%, #0f0f23 100%);
-            min-height: 100vh;
-            color: #fff;
-        }
+  <!-- Main Content -->
+  <main class="max-w-3xl mx-auto">
+    
+    <!-- Input Section -->
+    <div class="card p-6 mb-6">
+      <h2 class="text-xl font-semibold text-[var(--accent)] mb-4 text-center">🔤 أدخل المفردة</h2>
+      <div class="space-y-3">
+        <textarea 
+          id="inputWord" 
+          placeholder="例如: بنك .. مراية .. شنو غيرو" 
+          class="w-full p-3 border border-[var(--border)] rounded-lg focus:outline-none focus:border-[var(--accent)]"
+          rows="2"
+        ></textarea>
+        
+        <div class="flex gap-3">
+          <button id="translateBtn" class="btn-primary flex-1 py-2 px-4 rounded-lg">
+            🔄 ترجم
+          </button>
+          <button id="clearBtn" class="py-2 px-4 rounded-lg border border-[var(--border)] hover:bg-[var(--bg)]">
+            🗑 مسح
+          </button>
+        </div>
+      </div>
+    </div>
 
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 20px;
-        }
+    <!-- Result Section -->
+    <div id="resultSection" class="card p-6 mb-6 opacity-0 translateY-4 transition-all duration-300">
+      <h2 class="text-xl font-semibold text-[var(--accent)] mb-4 text-center">📖 النتيجة</h2>
+      <div id="result" class="text-lg leading-relaxed text-[var(--fg)] whitespace-pre-line"></div>
+    </div>
 
-        h1 {
-            text-align: center;
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-            background: linear-gradient(135deg, #ff6b35, #feb47b);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
+    <!-- Examples Section -->
+    <div class="card p-6">
+      <h2 class="text-xl font-semibold text-[var(--accent)] mb-4 text-center">💡 أمثلة شائعة</h2>
+      <div class="grid grid-cols-2 gap-3">
+        <button class="p-3 text-left rounded-lg hover:bg-[var(--bg)] transition-colors" data-word="بندري">
+          <span class="font-medium">بندري</span>
+          <span class="text-sm text-gray-500">: رجُل غبي</span>
+        </button>
+        <button class="p-3 text-left rounded-lg hover:bg-[var(--bg)] transition-colors" data-word="شنو غيرو">
+          <span class="font-medium">شنو غيرو</span>
+          <span class="text-sm text-gray-500">: ماذا غير ذلك؟</span>
+        </button>
+        <button class="p-3 text-left rounded-lg hover:bg-[var(--bg)] transition-colors" data-word="كوشة">
+          <span class="font-medium">كوشة</span>
+          <span class="text-sm text-gray-500">: خفيفة الظل / ممزحة</span>
+        </button>
+        <button class="p-3 text-left rounded-lg hover:bg-[var(--bg)] transition-colors" data-word="الدُّلق">
+          <span class="font-medium">الدُّلق</span>
+          <span class="text-sm text-gray-500">: الخروج فجأة / الهرب</span>
+        </button>
+      </div>
+    </div>
 
-        .subtitle {
-            text-align: center;
-            color: #888;
-            margin-bottom: 40px;
-            font-size: 1.1rem;
-        }
+  </main>
 
-        .game-board {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 30px;
-            margin-bottom: 30px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
+  <!-- Footer -->
+  <footer class="text-center mt-8 text-sm text-gray-500">
+    <p>تطبيق تحويل المفردات السودانية 🇸🇩</p>
+  </footer>
 
-        .status {
-            background: rgba(0, 0, 0, 0.3);
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            border-left: 4px solid #ff6b35;
-        }
-
-        .status h3 {
-            color: #ff6b35;
-            margin-bottom: 10px;
-            font-size: 1.2rem;
-        }
-
-        .status p {
-            color: #ddd;
-            line-height: 1.6;
-        }
-
-        .controls {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
-        }
-
-        .btn {
-            background: linear-gradient(135deg, #ff6b35, #feb47b);
-            color: white;
-            border: none;
-            padding: 15px 25px;
-            border-radius: 10px;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: transform 0.3s, box-shadow 0.3s;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(255, 107, 53, 0.4);
-        }
-
-        .btn:active {
-            transform: translateY(1px);
-        }
-
-        .btn:focus {
-            outline: 2px solid #fff;
-            outline-offset: 2px;
-        }
-
-        .info-card {
-            background: rgba(255, 255, 255, 0.08);
-            border-radius: 15px;
-            padding: 20px;
-            margin: 15px 0;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            transition: all 0.3s ease;
-        }
-
-        .info-card:hover {
-            background: rgba(255, 255, 255, 0.12);
-            transform: translateY(-2px);
-        }
-
-        .info-card h4 {
-            color: #ff6b35;
-            margin-bottom: 10px;
-            font-size: 1rem;
-        }
-
-        .info-card p {
-            color: #aaa;
-            font-size: 0.9rem;
-            line-height: 1.5;
-        }
-
-        .progress-bar {
-            width: 100%;
-            height: 8px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 4px;
-            overflow: hidden;
-            margin: 10px 0;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #ff6b35, #feb47b);
-            width: 0%;
-            transition: width 0.5s ease;
-        }
-
-        .score {
-            font-size: 2rem;
-            color: #ff6b35;
-            text-align: center;
-            margin: 20px 0;
-            font-weight: bold;
-        }
-
-        .message {
-            padding: 15px;
-            border-radius: 10px;
-            margin: 10px 0;
-            text-align: center;
-            font-weight: bold;
-            display: none;
-        }
-
-        .message.success {
-            background: rgba(46, 204, 113, 0.3);
-            color: #2ecc71;
-            border: 1px solid #2ecc71;
-        }
-
-        .message.error {
-            background: rgba(231, 76, 60, 0.3);
-            color: #e74c3c;
-            border: 1px solid #e74c3c;
-        }
-
-        .market-update {
-            background: rgba(0, 0, 0, 0.2);
-            padding: 15px;
-            border-radius: 10px;
-            margin-top: 20px;
-            border-left: 4px solid #3498db;
-        }
-
-        .market-update h4 {
-            color: #3498db;
-            margin-bottom: 10px;
-            font-size: 0.9rem;
-        }
-
-        .market-update p {
-            color: #ddd;
-            font-size: 0.85rem;
-            line-height: 1.4;
-        }
-
-        @media (max-width: 480px) {
-            h1 {
-                font-size: 2rem;
-            }
-            .controls {
-                grid-template
+  <script>
+    //ourdialect database
+    const dictionary = {
+      'بندري': {
+        arabic: 'رجل غبي أو مطوَّل',
+        english: 'A silly or long-faced person',
+        type: 'funny'
+      },
+      'شنو غيرو': {
+        arabic: 'ماذا غير ذلك؟ أو ما الهدف؟',
+        english: 'What else? Or what\'s the point?',
+        type: 'useful'
+      },
+      'كوشة': {
+        arabic: 'شيء خفيف الظل أو ممزح',
+        english: 'Something funny or amusing',
+        type: 'funny'
+      },
+      'الدُّلق': {
+        arabic: 'الخروج فجأة أو الهرب',
+        english: 'To exit suddenly or run away',
+        type: 'useful'
+      },
+      'زنقة': {
+        arabic: 'طريق ضيق أو alley',
+        english: 'A narrow street or alley',
+        type: 'useful'
+      },
