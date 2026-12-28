@@ -4,6 +4,7 @@ on:
     inputs:
       app_name: {required: true}
       build_id: {required: true}
+      version_code: {required: true}
 concurrency:
   group: build-${{ inputs.build_id }}
 jobs:
@@ -15,6 +16,7 @@ jobs:
     env:
       APP_NAME: ${{ inputs.app_name }}
       BUILD_ID: ${{ inputs.build_id }}
+      VERSION: ${{ inputs.version_code }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +34,7 @@ jobs:
             python3 -c "import zlib,struct; w=h=192; raw=b''.join(b'\x00'+b'\x0F\xBF\x8F\xFF'*w for _ in range(h)); c=lambda t,d: struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff); open('res/mipmap-xxxhdpi/ic_launcher.png','wb').write(b'\x89PNG\r\n\x1a\n'+c(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))+c(b'IDAT',zlib.compress(raw))+c(b'IEND',b''))"
           fi
           cat > AndroidManifest.xml <<EOF
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="$PKG">
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="$PKG" android:versionCode="$VERSION" android:versionName="1.$VERSION">
             <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34"/>
             <uses-permission android:name="android.permission.INTERNET"/>
             <application android:label="$APP_NAME" android:icon="@mipmap/ic_launcher" android:usesCleartextTraffic="true" android:hardwareAccelerated="true">
@@ -85,9 +87,15 @@ jobs:
           $BT/d8 --lib $JAR --output dex $(find classes -name '*.class')
           cd dex && zip -q ../app-unsigned.apk classes.dex && cd ..
           $BT/zipalign -f 4 app-unsigned.apk app-aligned.apk
-          keytool -genkeypair -keystore debug.keystore -storepass android -keypass android -alias d -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Albuzai" >/dev/null 2>&1
+          if [ ! -s debug.keystore ]; then
+            keytool -genkeypair -keystore debug.keystore -storepass android -keypass android -alias d -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Albuzai" >/dev/null 2>&1
+            git config user.name factory; git config user.email factory@albuzai
+            git add debug.keystore && git commit -m "save signing key" && git push || true
+          fi
           $BT/apksigner sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android --out app.apk app-aligned.apk
       - name: Upload direct download
         run: |
-          gh release create "$BUILD_ID" app.apk --repo "$GITHUB_REPOSITORY" --title "$APP_NAME" --notes "$APP_NAME" || \
-          gh release upload "$BUILD_ID" app.apk --repo "$GITHUB_REPOSITORY" --clobber
+          cp app.apk app-$VERSION.apk
+          cp index.html code-$VERSION.html
+          gh release create "$BUILD_ID" app-$VERSION.apk code-$VERSION.html --repo "$GITHUB_REPOSITORY" --title "$APP_NAME" --notes "$APP_NAME" || \
+          gh release upload "$BUILD_ID" app-$VERSION.apk code-$VERSION.html --repo "$GITHUB_REPOSITORY" --clobber
