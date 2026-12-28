@@ -1,1 +1,202 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مسبحة ذكية</title><style>body{font-family:Tahoma,sans-serif;background:linear-gradient(135deg,#0a1f2e,#07131f);color:#eafff5;padding:20px;margin:0}h1{text-align:center;color:#19e3a2;margin:0.5em 0;font-size:2em}#counter{font-size:80px;font-weight:bold;text-shadow:0 2px 4px rgba(0,0,0,0.3);min-height:150px;display:flex;align-items:center;justify-content:center;transition:transform 0.1s;background:#081a29;border-radius:20px;padding:15px}button{width:100%;padding:15px;margin:8px 0;border:0;border-radius:20px;background:#0fbf8f;color:#000;font-size:1.2em;font-weight:bold;cursor:pointer;transition:background 0.2s,transform 0.1s}button:active{transform:scale(0.98)}button:focus{outline:2px solid #19e3a2}#reset{background:#ff4d4d}#increment{background:#0fbf8f} .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px} .grid button{padding:12px;font-size:1em}@media(max-width:480px){#counter{font-size:60px}}</style></head><body><h1>مسبحة</h1><div id="counter">0</div><button id="increment" onclick="inc()" aria-label="زيادة العداد">سبّح</button><button id="reset" onclick="rst()" aria-label="تصفير العداد">تصفير</button><div class="grid"><button onclick="inc()">حبة</button><button onclick="inc()">حبة</button><button onclick="inc()">حبة</button><button onclick="inc()">حبة</button></div><script>let count=0;const el=document.getElementById('counter');function inc(){count++;el.textContent=count;el.style.transform='scale(1.1)';setTimeout(()=>el.style.transform='',150)}function rst(){count=0;el.textContent=0;el.style.transform=''}document.getElementById('increment').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inc()}})</script></body></html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة الاستثمار</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0, #16213e 50%, #0f0f23 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #ff6b35, #feb47b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+
+        .game-board {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .status {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ff6b35;
+        }
+
+        .status h3 {
+            color: #ff6b35;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .status p {
+            color: #ddd;
+            line-height: 1.6;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #ff6b35, #feb47b);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn:focus {
+            outline: 2px solid #fff;
+            outline-offset: 2px;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .info-card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .info-card h4 {
+            color: #ff6b35;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .info-card p {
+            color: #aaa;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b35, #feb47b);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .score {
+            font-size: 2rem;
+            color: #ff6b35;
+            text-align: center;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+
+        .message.success {
+            background: rgba(46, 204, 113, 0.3);
+            color: #2ecc71;
+            border: 1px solid #2ecc71;
+        }
+
+        .message.error {
+            background: rgba(231, 76, 60, 0.3);
+            color: #e74c3c;
+            border: 1px solid #e74c3c;
+        }
+
+        .market-update {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #3498db;
+        }
+
+        .market-update h4 {
+            color: #3498db;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .market-update p {
+            color: #ddd;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2rem;
+            }
+            .controls {
+                grid-template
