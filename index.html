@@ -1,1 +1,96 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>اعمل لي لعبة مسلية</title><style>body{font-family:sans-serif;background:linear-gradient(180deg,#0a1f44,#071633);color:#eef6ff;padding:15px}h1{text-align:center;color:#22c55e}input,textarea{width:100%;padding:12px;border-radius:14px;border:1px solid #1e3a6e;background:#0a1f44;color:#fff;font-size:17px}button{width:100%;padding:14px;margin-top:9px;border:0;border-radius:14px;background:linear-gradient(90deg,#22c55e,#14b8a6);color:#04241a;font-size:18px;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px}.grid button{margin:0;padding:16px 0}</style></head><body><h1>اعمل لي لعبة مسلية</h1><p>خمّن رقم من ١ لـ ١٠٠</p><input id="g" type="number"><button onclick="guess()">خمّن</button><p id="m"></p><script>const s=1+Math.floor(Math.random()*100);function guess(){const v=+document.getElementById('g').value;document.getElementById('m').textContent=v===s?'🎉 صاح!':v<s?'أكبر ⬆️':'أصغر ⬇️'}</script></body></html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لعبة تخمين الرقم</title>
+<style>
+body{font-family:sans-serif;background:linear-gradient(180deg,#cdeefb,#eef9fe);color:#102a3a;padding:20px}h1{text-align:center;color:#0288d1;margin-bottom:15px}
+#status{font-size:18px;margin:10px 0;padding:12px;border-radius:12px;min-height:24px;transition:background 0.3s}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid #cfeaf7;background:#fff;color:#102a3a;font-size:17px;margin-bottom:10px}
+button{width:100%;padding:12px;margin-top:8px;border:0;border-radius:12px;background:#0288d1;color:#fff;font-size:16;font-weight:bold;cursor:pointer}
+button:disabled{opacity:0.5;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.grid button{padding:10px 6px;font-size:14px;width:auto;margin:0}
+</style>
+</head>
+<body>
+<h1>لعبة تخمين الرقم</h1>
+<p>أنا أفكر برقم من ١ إلى ١٠٠، حاول تخمينه!</p>
+<div id="game">
+  <input id="guessInput" type="number" placeholder="أدخل رقم..." min="1" max="100">
+  <button onclick="makeGuess()">Submit</button>
+  <p id="feedback"></p>
+</div>
+<p id="attempts">محاولات: 0/7</p>
+<button id="resetBtn" style="margin-top:15px;padding:10px 20px;background:#ff8f00;display:none">إعادة لعب</button>
+
+<script>
+let secret = 1 + Math.floor(Math.random() * 100);
+let attempts = 0;
+let maxAttempts = 7;
+
+function makeGuess() {
+  const input = document.getElementById('guessInput');
+  const val = input.value.trim();
+  const feedback = document.getElementById('feedback');
+  const attemptsDisplay = document.getElementById('attempts');
+  const resetBtn = document.getElementById('resetBtn');
+
+  if (!val) {
+    feedback.textContent = " برجاءً أدخل رقمًا";
+    feedback.style.background = "#fff3e0";
+    feedback.style.color = "#e65100";
+    return;
+  }
+
+  const guess = +val;
+  if (guess < 1 || guess > 100) {
+    feedback.textContent = " الرقم يجب أن يكون بين ١ و ١٠٠";
+    feedback.style.background = "#fff3e0";
+    feedback.style.color = "#e65100";
+    return;
+  }
+
+  attempts++;
+  attemptsDisplay.textContent = `محاولات: ${attempts}/7`;
+
+  if (guess === secret) {
+    feedback.innerHTML = `🎉 أحسنت! الرقم كان <strong>${secret}</strong>. فازت!`;
+    feedback.style.background = "#e8f5e9";
+    feedback.style.color = "#2e7d32";
+    resetBtn.style.display = "inline-block";
+    input.disabled = true;
+    return;
+  }
+
+  if (attempts >= maxAttempts) {
+    feedback.innerHTML = `😢 انتهى الوقت! الرقم كان <strong>${secret}</strong>. حاول مرة أخرى`;
+    feedback.style.background = "#ffebee";
+    feedback.style.color = "#c62828";
+    resetBtn.style.display = "inline-block";
+    input.disabled = true;
+    return;
+  }
+
+  feedback.textContent = guess < secret ? "أكبر ⬆️" : "أصغر ⬇️";
+  feedback.style.background = "#e3f2fd";
+  feedback.style.color = "#01579b";
+  input.value = "";
+  input.focus();
+}
+
+document.getElementById('resetBtn').onclick = () => {
+  secret = 1 + Math.floor(Math.random() * 100);
+  attempts = 0;
+  document.getElementById('attempts').textContent = "محاولات: 0/7";
+  document.getElementById('feedback').textContent = "";
+  document.getElementById('guessInput').disabled = false;
+  document.getElementById('guessInput').value = "";
+  document.getElementById('resetBtn').style.display = "none";
+  document.getElementById('feedback').style.background = "";
+  document.getElementById('feedback').style.color = "";
+};
+</script>
+</body>
+</html>
