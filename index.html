@@ -3,94 +3,453 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>لعبة تخمين الرقم</title>
+<title>مساعد أبو فتحي الصوتي</title>
+<link rel="icon" href="data:image/svg+xml,[STRIPPED]">
 <style>
-body{font-family:sans-serif;background:linear-gradient(180deg,#cdeefb,#eef9fe);color:#102a3a;padding:20px}h1{text-align:center;color:#0288d1;margin-bottom:15px}
-#status{font-size:18px;margin:10px 0;padding:12px;border-radius:12px;min-height:24px;transition:background 0.3s}
-input{width:100%;padding:12px;border-radius:12px;border:1px solid #cfeaf7;background:#fff;color:#102a3a;font-size:17px;margin-bottom:10px}
-button{width:100%;padding:12px;margin-top:8px;border:0;border-radius:12px;background:#0288d1;color:#fff;font-size:16;font-weight:bold;cursor:pointer}
-button:disabled{opacity:0.5;cursor:not-allowed}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
-.grid button{padding:10px 6px;font-size:14px;width:auto;margin:0}
+*{box-sizing:border-box;font-family:sans-serif}
+body{margin:0;min-height:100vh;color:#fff;text-align:center;
+background:linear-gradient(180deg,#0f172a,#14532d);padding:28px 16px 110px}
+h1{margin:8px 0 4px;font-size:29px}
+.sub{color:#bbf7d0;line-height:1.9}
+#circle{width:230px;height:230px;border-radius:50%;border:0;
+margin:34px auto 16px;display:flex;flex-direction:column;align-items:center;
+justify-content:center;gap:8px;color:#fff;background:#ef4444;
+box-shadow:0 18px 46px #ef444466}
+#circle .icon{font-size:78px;line-height:1}
+#circle .label{font-size:24px;font-weight:bold}
+#circle.on{background:#22c55e;box-shadow:0 18px 46px #22c55e77;width:250px;height:250px}
+#status{font-size:20px;font-weight:bold;min-height:32px}
+#heard{background:#ffffff1a;border-radius:18px;padding:16px;margin:16px auto;
+max-width:520px;line-height:2;min-height:64px}
+#openBtn{display:none;width:100%;max-width:520px;padding:20px;border:0;
+border-radius:18px;margin:12px auto;background:#f59e0b;color:#fff;
+font-size:21px;font-weight:bold}
+#devBtn{position:fixed;bottom:18px;right:18px;border:0;border-radius:99px;
+padding:14px 20px;background:#fff;color:#14532d;font-size:17px;font-weight:bold;
+box-shadow:0 10px 28px #0006;z-index:20}
+.modal{display:none;position:fixed;inset:0;background:#000a;z-index:30;
+align-items:center;justify-content:center;padding:20px}
+.box{background:#fff;color:#123;border-radius:24px;padding:22px;width:100%;
+max-width:460px;text-align:right}
+.box textarea{width:100%;min-height:130px;padding:14px;border-radius:14px;
+border:1px solid #cbd5e1;font-size:17px;font-family:sans-serif}
+.box button{width:100%;padding:15px;border:0;border-radius:14px;margin-top:10px;
+font-size:17px;font-weight:bold}
+.send{background:#22c55e;color:#fff}
+.close{background:#f1f5f9;color:#123}
+.small{color:#d1fae5;font-size:13px;line-height:1.9;margin-top:14px}
+#blackScreen{display:none;position:fixed;inset:0;background:#000;z-index:99}
 </style>
 </head>
 <body>
-<h1>لعبة تخمين الرقم</h1>
-<p>أنا أفكر برقم من ١ إلى ١٠٠، حاول تخمينه!</p>
-<div id="game">
-  <input id="guessInput" type="number" placeholder="أدخل رقم..." min="1" max="100">
-  <button onclick="makeGuess()">Submit</button>
-  <p id="feedback"></p>
+<h1>🎙️ مساعد أبو فتحي</h1>
+<div class="sub">أوفلاين بس — اضغط الدايرة للتفعيل</div>
+
+<button id="circle" onclick="toggleAssistant()">
+<span class="icon">🎤</span>
+<span class="label" id="circleLabel">تفعيل</span>
+</button>
+<div id="status">مطفي 🔴</div>
+<div id="heard">لسه ما في أمر</div>
+<button id="openBtn"></button>
+<div class="small">المطور: أبو فتحي ⭐</div>
+
+<button id="devBtn" onclick="openDev()">👨‍💻 المطور</button>
+<div id="blackScreen" onclick="wakeScreen()"></div>
+
+<div class="modal" id="devModal">
+<div class="box">
+<h2>👨‍💻 المطور أبو فتحي</h2>
+<div>عندك مشكلة؟ اكتبها هنا وحتتوجه للمطور مباشرة</div>
+<textarea id="problem" placeholder="اكتب المشكلة هنا..."></textarea>
+<button class="send" onclick="sendProblem()">📩 إرسال للمطور مباشرة</button>
+<button class="close" onclick="closeDev()">إغلاق</button>
 </div>
-<p id="attempts">محاولات: 0/7</p>
-<button id="resetBtn" style="margin-top:15px;padding:10px 20px;background:#ff8f00;display:none">إعادة لعب</button>
+</div>
 
 <script>
-let secret = 1 + Math.floor(Math.random() * 100);
-let attempts = 0;
-let maxAttempts = 7;
+var $=function(id){return document.getElementById(id)};
+var active=false,rec=null,wakeLock=null,screenOff=false;
+var torchStream=null,torchTrack=null,lastCommand='',lastTime=0;
 
-function makeGuess() {
-  const input = document.getElementById('guessInput');
-  const val = input.value.trim();
-  const feedback = document.getElementById('feedback');
-  const attemptsDisplay = document.getElementById('attempts');
-  const resetBtn = document.getElementById('resetBtn');
-
-  if (!val) {
-    feedback.textContent = " برجاءً أدخل رقمًا";
-    feedback.style.background = "#fff3e0";
-    feedback.style.color = "#e65100";
-    return;
-  }
-
-  const guess = +val;
-  if (guess < 1 || guess > 100) {
-    feedback.textContent = " الرقم يجب أن يكون بين ١ و ١٠٠";
-    feedback.style.background = "#fff3e0";
-    feedback.style.color = "#e65100";
-    return;
-  }
-
-  attempts++;
-  attemptsDisplay.textContent = `محاولات: ${attempts}/7`;
-
-  if (guess === secret) {
-    feedback.innerHTML = `🎉 أحسنت! الرقم كان <strong>${secret}</strong>. فازت!`;
-    feedback.style.background = "#e8f5e9";
-    feedback.style.color = "#2e7d32";
-    resetBtn.style.display = "inline-block";
-    input.disabled = true;
-    return;
-  }
-
-  if (attempts >= maxAttempts) {
-    feedback.innerHTML = `😢 انتهى الوقت! الرقم كان <strong>${secret}</strong>. حاول مرة أخرى`;
-    feedback.style.background = "#ffebee";
-    feedback.style.color = "#c62828";
-    resetBtn.style.display = "inline-block";
-    input.disabled = true;
-    return;
-  }
-
-  feedback.textContent = guess < secret ? "أكبر ⬆️" : "أصغر ⬇️";
-  feedback.style.background = "#e3f2fd";
-  feedback.style.color = "#01579b";
-  input.value = "";
-  input.focus();
+function speak(text){
+ $('heard').textContent=text;
+ try{
+  var u=new SpeechSynthesisUtterance(text);
+  u.lang='ar-SA';u.rate=1.05;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+ }catch(e){}
 }
+function note(text){$('heard').textContent=text}
+function openDev(){$('devModal').style.display='flex'}
+function closeDev(){$('devModal').style.display='none'}
+function sendProblem(){
+ var p=$('problem').value.trim();
+ if(!p)return alert('اكتب المشكلة أول');
+ window.location.href='sms:+249125476910?body='+
+  encodeURIComponent('سلام أبو فتحي، عندي مشكلة في المساعد الصوتي: '+p);
+}
+function toggleAssistant(){
+ active=!active;
+ if(active)startAssistant();
+ else stopAssistant();
+}
+async function keepAwake(){
+ try{
+  if(navigator.wakeLock)wakeLock=await navigator.wakeLock.request('screen');
+ }catch(e){}
+}
+function startAssistant(){
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){
+  active=false;
+  speak('المايك ما شغال هنا، افتح الصفحة في كروم واسمح بالمايك');
+  return;
+ }
+ $('circle').classList.add('on');
+ $('circleLabel').textContent='تم التفعيل';
+ $('status').textContent='مفعّل 🟢 أوفلاين';
+ note('جاهز، قول أمرك');
+ if(navigator.vibrate)navigator.vibrate(100);
+ keepAwake();
+ listen();
+}
+function stopAssistant(){
+ active=false;
+ if(rec){try{rec.stop()}catch(e){} rec=null;}
+ if(wakeLock){try{wakeLock.release()}catch(e){} wakeLock=null;}
+ wakeScreen();
+ $('circle').classList.remove('on');
+ $('circleLabel').textContent='تم الإطفاء';
+ $('status').textContent='مطفي 🔴';
+ note('المساعد مطفي');
+ setTimeout(function(){
+  if(!active)$('circleLabel').textContent='تفعيل';
+ },1400);
+}
+function normalize(text){
+ return String(text||'')
+  .replace(/[ً-ٰٟ]/g,'')
+  .replace(/[إأآ]/g,'ا')
+  .replace(/ة/g,'ه').replace(/ى/g,'ي')
+  .replace(/\s+/g,' ').trim().toLowerCase();
+}
+function correct(text){
+ var t=' '+normalize(text)+' ';
+ var fixes=[
+  ['البوليس','بلوتوث'],['بوليس','بلوتوث'],['البوتس','بلوتوث'],
+  ['البوتوث','بلوتوث'],['بلوتس','بلوتوث'],['البلوتوث','بلوتوث'],
+  ['الطيران','طيران'],['وضع الطيران','طيران'],
+  ['الاعداد','اعدادات'],['الاعدادات','اعدادات'],['اعداد','اعدادات'],
+  ['الواجهه الرئيسيه','رئيسيه'],
+  ['التطبيقات المعقده','مؤقته'],['التطبيقات المؤقته','مؤقته'],
+  ['جيب التطبيقات','مؤقته'],
+  ['اغلى','اغلق'],['اغفل','اغلق'],['اقفال','اقفل'],['قفل','اقفل'],
+  ['الكاشف','الكشاف'],['كاشف','كشاف'],['الكشاب','الكشاف'],
+  ['الكساف','الكشاف'],['كشاب','كشاف'],['المصباخ','المصباح'],
+  ['الشاشا','الشاشه'],['شاشا','شاشه'],['الشاسه','الشاشه'],
+  ['افتحا','افتحها'],['صحيها','افتحها'],['صحي','افتحها'],
+  ['الواتس','واتساب'],['واتس اب','واتساب'],['الواتساب','واتساب'],
+  ['اليوتيب','يوتيوب'],['يوتيب','يوتيوب'],
+  ['الفيسبك','فيسبوك'],['فيسبك','فيسبوك'],['الفيسبوك','فيسبوك'],
+  ['المسنجر','ماسنجر'],['مسنجر','ماسنجر'],['الماسنجر','ماسنجر'],
+  ['ولع','شغل'],['شعل','شغل'],['طفي','اقفل'],['اطفي','اقفل'],
+  ['خش','افتح'],['دخلني','افتح'],
+  ['البيانات','بيانات'],['الداتا','بيانات'],
+  ['الوايفاي','واي فاي'],['الواي فاي','واي فاي'],
+  ['اتصل لي','اتصل'],['اضرب لي','اتصل'],['كلم','اتصل'],
+  ['فتش لي','ابحث'],['فتش','ابحث'],['دور','ابحث'],
+  ['الساعه كم','ساعه'],['الوقت كم','ساعه'],
+  ['الطقش','طقس'],['الطقس كيف','طقس'],['الجو كيف','طقس'],
+  ['البطاريه كم','بطاريه'],['الشحن كم','بطاريه'],
+  ['ذكرني','ذكّرني'],['زكرني','ذكّرني']
+ ];
+ fixes.forEach(function(f){t=t.split(f[0]).join(f[1])});
+ return t.trim();
+}
+var commandWords=['كشاف','مصباح','فلاش','شاشه','افتحها','ماسنجر','فيس',
+'واتساب','يوتيوب','بيانات','واي فاي','بلوتوث','طيران','اعدادات',
+'اتصل','ابحث','ارجع','رئيسيه','مؤقته','ساعه','تاريخ','ملاحظه',
+'خرائط','وديني','اهتز','مساعد','طقس','بطاريه','ذكّرني','احفظ رقم','احسب'];
+function getContacts(){
+ try{return JSON.parse(localStorage.getItem('voiceContacts')||'{}')}
+ catch(e){return{}}
+}
+function isCommand(text){
+ var t=correct(text);
+ for(var i=0;i<commandWords.length;i++)
+  if(t.indexOf(commandWords[i])>-1)return true;
+ var contacts=getContacts();
+ for(var name in contacts)
+  if(t.indexOf(name)>-1)return true;
+ return false;
+}
+function listen(){
+ if(!active)return;
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ rec=new SR();
+ rec.lang='ar-SA';
+ rec.continuous=true;
+ rec.interimResults=true;
+ rec.maxAlternatives=5;
+ rec.onresult=function(e){
+  for(var r=e.resultIndex;r<e.results.length;r++){
+   for(var a=0;a<e.results[r].length;a++){
+    var text=e.results[r][a].transcript.trim();
+    if(!text)continue;
+    var fixed=correct(text);
+    note('سمعت: '+text+(fixed!=normalize(text)?' ← فهمتها: '+fixed:''));
+    if(!isCommand(text))continue;
+    if(fixed==lastCommand&&Date.now()-lastTime<5000)return;
+    lastCommand=fixed;lastTime=Date.now();
+    run(fixed,text);
+    return;
+   }
+  }
+ };
+ rec.onerror=function(e){
+  if(e.error=='not-allowed'||e.error=='service-not-allowed'){
+   note('المايك مرفوض، اسمح بالمايك من إعدادات المتصفح');
+   $('status').textContent='المايك مقفول ⚠️';
+  }
+  if(e.error=='network')
+   note('نزّل حزمة الصوت العربي الأوفلاين من إعدادات قوقل');
+ };
+ rec.onend=function(){
+  if(active)setTimeout(listen,100);
+ };
+ try{rec.start()}catch(e){
+  setTimeout(listen,300);
+ }
+}
+function digits(text){
+ var map={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
+ return text.replace(/[٠-٩]/g,function(c){return map[c]});
+}
+function phoneNumber(text){
+ var m=digits(text).replace(/[\s-]/g,'').match(/(\+?\d{9,15})/);
+ return m?m[1]:'';
+}
+// فتح التطبيق مباشر: ضغطة رابط حقيقية + زر احتياطي لو المتصفح منعها
+function launch(url,label){
+ var a=document.createElement('a');
+ a.href=url;
+ a.style.display='none';
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ var btn=$('openBtn');
+ btn.textContent='اضغط هنا عشان يفتح '+label;
+ btn.style.display='block';
+ btn.onclick=function(){
+  btn.style.display='none';
+  window.location.href=url;
+ };
+ setTimeout(function(){btn.style.display='none'},12000);
+ note('قاعد أفتح '+label+' مباشر...');
+}
+function openApp(pkg,label){
+ launch('intent://#Intent;package='+pkg+';end',label);
+}
+function openSettings(action,label){
+ launch('intent://#Intent;action='+action+';end',label);
+}
+function has(t,list){
+ for(var i=0;i<list.length;i++)
+  if(t.indexOf(list[i])>-1)return true;
+ return false;
+}
+function isOff(t){return has(t,['اقفل','اغلق','سكر','وقف'])}
+function personAfter(text,words){
+ var t=text;
+ words.forEach(function(w){t=t.replace(w,'')});
+ return t.replace(/خش|ادخل|افتح|لي|ل|على|علي/g,'').trim();
+}
+function saveContact(name,number){
+ var c=getContacts();
+ c[normalize(name)]=number;
+ localStorage.setItem('voiceContacts',JSON.stringify(c));
+}
+function findContact(t){
+ var c=getContacts();
+ for(var name in c)
+  if(t.indexOf(name)>-1)return {name:name,number:c[name]};
+ return null;
+}
+function battery(){
+ if(!navigator.getBattery)return speak('البطارية ما بتتقري هنا');
+ navigator.getBattery().then(function(b){
+  speak('البطارية '+Math.round(b.level*100)+' في المية'+
+   (b.charging?' وقاعدة تشحن':''));
+ });
+}
+function weather(){
+ var saved=localStorage.getItem('lastWeather');
+ if(!navigator.onLine)
+  return speak(saved?'آخر طقس محفوظ: '+saved:'ما في طقس محفوظ');
+ fetch('https://api.open-meteo.com/v1/forecast?latitude=15.5007&longitude=32.5599&current=temperature_2m')
+ .then(function(r){return r.json()})
+ .then(function(d){
+  var text=Math.round(d.current.temperature_2m)+' درجة';
+  localStorage.setItem('lastWeather',text);
+  speak('الطقس هسي '+text);
+ }).catch(function(){
+  speak(saved?'آخر طقس محفوظ: '+saved:'ما قدرت أجيب الطقس');
+ });
+}
+function reminder(text){
+ var m=digits(text).match(/(\d+)\s*(دقيقه|دقايق|دقيقة|ساعه|ساعة|ثانيه|ثانية)/);
+ var amount=m?parseInt(m[1]):0;
+ var unit=m?m[2]:'';
+ var ms=unit.indexOf('ساع')>-1?amount*3600000:
+        unit.indexOf('ثان')>-1?amount*1000:amount*60000;
+ var what=text.replace(/ذكّرني|ذكرني|بعد/g,'')
+  .replace(/\d+\s*(دقيقه|دقايق|دقيقة|ساعه|ساعة|ثانيه|ثانية)/,'').trim();
+ if(!ms)return speak('قول بعد كم');
+ speak('حاضر، حأذكّرك بعد '+amount+' '+unit);
+ setTimeout(function(){
+  if(navigator.vibrate)navigator.vibrate([400,150,400,150,400]);
+  speak('تذكير: '+(what||'الوقت وصل'));
+ },ms);
+}
+function calculate(text){
+ var expr=digits(text).replace(/احسب لي|احسب/g,'')
+  .replace(/في|ضرب/g,'*').replace(/على|قسمه/g,'/')
+  .replace(/زائد/g,'+').replace(/ناقص/g,'-')
+  .replace(/[^0-9+\-*/.() ]/g,'').trim();
+ if(!expr)return;
+ try{speak('النتيجة '+Function('return ('+expr+')')())}
+ catch(e){speak('ما فهمت الحساب')}
+}
+function flashlight(on){
+ if(on){
+  if(torchTrack)return;
+  if(!navigator.mediaDevices)return speak('الكشاف ما متاح هنا');
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})
+  .then(function(stream){
+   torchStream=stream;
+   torchTrack=stream.getVideoTracks()[0];
+   return torchTrack.applyConstraints({advanced:[{torch:true}]});
+  }).then(function(){note('الكشاف اشتغل 🔦')})
+  .catch(function(){speak('اسمح بالكاميرا عشان الكشاف')});
+ }else{
+  if(torchTrack)torchTrack.stop();
+  if(torchStream)torchStream.getTracks().forEach(function(t){t.stop()});
+  torchTrack=null;torchStream=null;
+  note('الكشاف اتقفل');
+ }
+}
+function closeScreen(){
+ screenOff=true;
+ $('blackScreen').style.display='block';
+ if(navigator.vibrate)navigator.vibrate(80);
+}
+function wakeScreen(){
+ screenOff=false;
+ $('blackScreen').style.display='none';
+}
+function run(t,original){
+ var text=original||t;
+ var number=phoneNumber(text);
+ var contact=findContact(t);
 
-document.getElementById('resetBtn').onclick = () => {
-  secret = 1 + Math.floor(Math.random() * 100);
-  attempts = 0;
-  document.getElementById('attempts').textContent = "محاولات: 0/7";
-  document.getElementById('feedback').textContent = "";
-  document.getElementById('guessInput').disabled = false;
-  document.getElementById('guessInput').value = "";
-  document.getElementById('resetBtn').style.display = "none";
-  document.getElementById('feedback').style.background = "";
-  document.getElementById('feedback').style.color = "";
-};
+ if(has(t,['اقفل المساعد','اغلق المساعد'])){
+  active=false;stopAssistant();return;
+ }
+ if(screenOff&&has(t,['افتحها','افتح الشاشه','شغل الشاشه'])){
+  wakeScreen();
+  note('فتحت الشاشة ✅');
+  return;
+ }
+ if(has(t,['شاشه'])&&isOff(t))return closeScreen();
+ if(t.indexOf('بلوتوث')>-1)
+  return openSettings('android.settings.BLUETOOTH_SETTINGS','البلوتوث');
+ if(t.indexOf('طيران')>-1)
+  return openSettings('android.settings.AIRPLANE_MODE_SETTINGS','وضع الطيران');
+ if(t.indexOf('اعدادات')>-1)
+  return openSettings('android.settings.SETTINGS','الإعدادات');
+ if(t.indexOf('رئيسيه')>-1)
+  return launch('intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.HOME;end','الواجهة الرئيسية');
+ if(t.indexOf('مؤقته')>-1)
+  return speak('التطبيقات المؤقتة محتاجة صلاحية إمكانية الوصول في التطبيق الأصلي');
+ if(t.indexOf('طقس')>-1)return weather();
+ if(t.indexOf('بطاريه')>-1)return battery();
+ if(t.indexOf('ذكّرني')>-1)return reminder(text);
+ if(t.indexOf('احسب')>-1)return calculate(text);
+ if(t.indexOf('احفظ رقم')>-1){
+  if(!number)return speak('قول الرقم مع الاسم');
+  var name=text.replace(/احفظ رقم/g,'').replace(number,'')
+   .replace(/[\d\s+-]/g,'').trim();
+  if(!name)return speak('قول اسم الزول');
+  saveContact(name,number);
+  return speak('حفظت رقم '+name);
+ }
+ if(has(t,['كشاف','مصباح','فلاش']))
+  return flashlight(!isOff(t));
+ if(t.indexOf('ارجع')>-1&&t.length<14){
+  history.back();return;
+ }
+ if(t.indexOf('بيانات')>-1)
+  return openSettings('android.settings.DATA_ROAMING_SETTINGS','البيانات');
+ if(has(t,['واي فاي']))
+  return openSettings('android.settings.WIFI_SETTINGS','الواي فاي');
+ if(t.indexOf('ماسنجر')>-1){
+  var person=personAfter(text,['ماسنجر','Messenger']);
+  if(person)
+   return launch('fb-messenger://user/'+encodeURIComponent(person),'ماسنجر '+person);
+  return openApp('com.facebook.orca','ماسنجر');
+ }
+ if(t.indexOf('فيس')>-1){
+  var fbPerson=personAfter(text,['فيسبوك','فيس بوك','الفيس','فيس']);
+  if(fbPerson)
+   return launch('fb://search/'+encodeURIComponent(fbPerson),'فيسبوك '+fbPerson);
+  return openApp('com.facebook.katana','فيسبوك');
+ }
+ if(t.indexOf('اتصل')>-1){
+  if(number)return launch('tel:'+number,'الاتصال');
+  if(contact)return launch('tel:'+contact.number,'الاتصال');
+  return speak('الاسم ده ما محفوظ');
+ }
+ if(t.indexOf('واتساب')>-1&&(number||contact)){
+  var msg=text.split('وقول')[1]||'سلام عليكم';
+  var rawNum=number||contact.number;
+  var num=rawNum.replace(/^0/,'249').replace('+','');
+  return launch('whatsapp://send?phone='+num+'&text='+encodeURIComponent(msg.trim()),'واتساب');
+ }
+ if(t.indexOf('واتساب')>-1)
+  return openApp('com.whatsapp','واتساب');
+ if(t.indexOf('يوتيوب')>-1)
+  return openApp('com.google.android.youtube','يوتيوب');
+ if(t.indexOf('خرائط')>-1)
+  return openApp('com.google.android.apps.maps','الخرائط');
+ if(t.indexOf('وديني')>-1){
+  var place=text.replace('وديني','').trim();
+  return launch('geo:0,0?q='+encodeURIComponent(place),'الخرائط');
+ }
+ if(t.indexOf('ابحث')>-1){
+  var q=text.replace(/ابحث عن|ابحث|فتش عن|فتش/g,'').trim();
+  if(q)return launch('https://www.google.com/search?q='+encodeURIComponent(q),'البحث');
+  return;
+ }
+ if(t.indexOf('اهتز')>-1){
+  if(navigator.vibrate)navigator.vibrate([250,120,250]);
+  return;
+ }
+ if(t.indexOf('ساعه')>-1)
+  return speak('الساعة '+new Date().toLocaleTimeString('ar'));
+ if(t.indexOf('تاريخ')>-1)
+  return speak('اليوم '+new Date().toLocaleDateString('ar',
+   {weekday:'long',day:'numeric',month:'long',year:'numeric'}));
+ if(t.indexOf('ملاحظه')>-1){
+  var noteText=text.replace(/اكتب ملاحظة|ملاحظة/g,'').trim();
+  if(!noteText)return;
+  var notes=JSON.parse(localStorage.getItem('voiceNotes')||'[]');
+  notes.push(noteText);
+  localStorage.setItem('voiceNotes',JSON.stringify(notes));
+  return speak('كتبتها');
+ }
+}
 </script>
 </body>
 </html>
