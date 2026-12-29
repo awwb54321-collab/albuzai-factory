@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تحدي الحلة</title>
+<style>
+*{box-sizing:border-box;font-family:sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;color:#fff;padding:14px;padding-bottom:30px;
+background:radial-gradient(circle at 50% 0,#14532d,#052e16 55%,#021a0c)}
+body.night{background:radial-gradient(circle at 50% 0,#1e3a5f,#0b1d33 55%,#020617)}
+h1{text-align:center;font-size:42px;margin:12px 0 2px;color:#fde68a;
+text-shadow:0 3px 0 #92400e,0 8px 24px #000}
+.sub{text-align:center;color:#bbf7d0;margin-bottom:14px;font-size:17px}
+.card{background:#ffffff14;border:1px solid #fde68a55;border-radius:20px;
+padding:16px;margin-bottom:12px;box-shadow:0 10px 28px #0008}
+.hud{display:flex;gap:8px}
+.hud div{flex:1;background:#052e16;border:1px solid #22c55e66;border-radius:15px;
+padding:10px 4px;text-align:center;font-weight:bold;font-size:15px}
+button{width:100%;padding:16px;border:0;border-radius:16px;margin-top:10px;
+background:linear-gradient(180deg,#22c55e,#15803d);color:#fff;
+font-size:19px;font-weight:bold;cursor:pointer;box-shadow:0 5px 0 #14532d}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #14532d}
+button:disabled{opacity:.45}
+.gold{background:linear-gradient(180deg,#fde68a,#d97706);color:#451a03;
+box-shadow:0 5px 0 #92400e}
+.dark{background:#052e16;border:1px solid #22c55e88;box-shadow:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.grid button{margin:0;padding:18px 5px;font-size:17px}
+#game{display:none}
+#cat{text-align:center;color:#fde68a;font-weight:bold;font-size:16px}
+#q{font-size:25px;font-weight:bold;text-align:center;line-height:1.8;margin:14px 0}
+.ans{display:block;width:100%;text-align:right;background:#f0fdf4;color:#052e16;
+box-shadow:0 4px 0 #86efac;font-size:18px}
+.ans.right{background:#22c55e;color:#fff}
+.ans.wrong{background:#dc2626;color:#fff}
+.ans:disabled{opacity:.85}
+#timerWrap{height:14px;background:#052e16;border-radius:9px;overflow:hidden}
+#timerBar{height:100%;width:100%;background:linear-gradient(90deg,#fde68a,#22c55e)}
+#msg{text-align:center;font-size:18px;font-weight:bold;min-height:56px;
+margin-top:12px;white-space:pre-line;line-height:1.8}
+.tools{display:flex;gap:8px}
+.tools button{flex:1;font-size:14px;padding:12px 3px}
+#toast{display:none;position:fixed;bottom:24px;right:50%;transform:translateX(50%);
+background:#fde68a;color:#451a03;padding:13px 20px;border-radius:16px;
+font-weight:bold;z-index:99;white-space:nowrap}
+.big{font-size:54px;text-align:center}
+.center{text-align:center;line-height:2}
+#rewardFab{position:fixed;top:14px;left:14px;width:68px;height:68px;
+border-radius:20px;padding:0;margin:0;font-size:36px;z-index:80;
+background:linear-gradient(180deg,#fde68a,#d97706);
+box-shadow:0 6px 0 #92400e,0 12px 26px #000a}
+#rewardBadge{position:absolute;top:-9px;right:-9px;background:#dc2626;color:#fff;
+border:3px solid #fff;border-radius:50%;width:32px;height:32px;
+font-size:16px;font-weight:bold;line-height:26px;display:none}
+#rewardFab.shake{animation:shake .6s ease-in-out infinite}
+@keyframes shake{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) scale(1.07)}}
+.panel{display:none;position:fixed;inset:0;background:#000000cc;z-index:90;
+align-items:flex-end;justify-content:center}
+.panelBox{background:linear-gradient(180deg,#14532d,#052e16);width:100%;
+max-width:520px;max-height:84vh;overflow:auto;border-radius:26px 26px 0 0;
+padding:18px;border-top:3px solid #fde68a}
+.item{display:flex;align-items:center;gap:12px;background:#ffffff14;
+border:1px solid #fde68a55;border-radius:16px;padding:13px;margin-bottom:9px}
+.item .ico{font-size:38px}
+.item b{font-size:17px}
+.item small{display:block;color:#bbf7d0;line-height:1.7}
+.item button{width:auto;margin:0;margin-right:auto;padding:11px 14px;font-size:15px}
+.item.done{opacity:.55}
+#wheel{width:220px;height:220px;border-radius:50%;margin:12px auto;
+background:conic-gradient(#dc2626 0 60deg,#f59e0b 60deg 120deg,#22c55e 120deg 180deg,
+#2563eb 180deg 240deg,#9333ea 240deg 300deg,#374151 300deg 360deg);
+border:9px solid #fde68a;transition:transform 3.2s cubic-bezier(.15,.9,.25,1);
+display:flex;align-items:center;justify-content:center;font-size:52px;
+box-shadow:0 14px 34px #000a}
+#avatarBox{font-size:76px;text-align:center;line-height:1.2}
+input{width:100%;padding:14px;border-radius:14px;border:1px solid #22c55e88;
+background:#052e16;color:#fff;font-size:18px;text-align:center}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<button id="rewardFab" onclick="openRewards()">🎁<span id="rewardBadge">0</span></button>
+
+<h1>🏆 تحدي الحلة</h1>
+<div class="sub" id="subTitle">منو ملك الحلة الحقيقي؟ 🇸🇩</div>
+
+<div class="hud">
+<div>🪙<br><span id="coins">0</span></div>
+<div>⭐<br><span id="points">0</span></div>
+<div>❤️<br><span id="hearts">3</span></div>
+<div>👑<br><span id="title">ود الحلة</span></div>
+</div>
+
+<div id="home">
+<div class="card center">
+<div id="avatarBox">🧑🏾</div>
+<b id="playerName">بطل الحلة</b><br>
+<span id="outfitText"></span><br>
+<b id="levelText">المرحلة ١</b><br>
+<span id="seenText"></span>
+<button class="gold" onclick="startGame('solo')">▶️ العب هسي</button>
+</div>
+<div class="grid">
+<button onclick="startGame('friend')">👥 ضد صاحبك</button>
+<button onclick="startGame('speed')">⏱️ تحدي السرعة</button>
+<button onclick="startGame('daily')">🌟 سؤال اليوم</button>
+<button onclick="startGame('survival')">💀 وضع البقاء</button>
+<button onclick="openPanel('wheelPanel')">🎡 عجلة الحظ</button>
+<button onclick="dailyGift()">🎁 الهدية اليومية</button>
+<button onclick="openPanel('shopPanel');renderShop()">🛒 متجر الحلة</button>
+<button onclick="openPanel('tasksPanel');renderTasks()">📋 مهام يومية</button>
+<button onclick="openPanel('boardPanel');renderBoard()">🏆 ترتيب الأبطال</button>
+<button onclick="openPanel('charPanel');renderChar()">🧑🏾 شخصيتي</button>
+</div>
+<button class="gold" onclick="openRewards()">🎁 صندوق المكافآت <span id="rewardCountText"></span></button>
+<button class="dark" onclick="contactDev()">💬 تواصل مع المطور في واتساب</button>
+<button class="dark" id="muteBtn" onclick="toggleMute()">🔊 الصوت شغال</button>
+<button class="dark" onclick="showHelp()">❓ طريقة اللعب</button>
+<div class="card center" id="help" style="display:none">
+جاوب قبل ما الوقت يخلص ⏱️<br>
+عندك ٣ قلوب ❤️❤️❤️<br>
+٥ إجابات صاح ورا بعض = مكافأة في الصندوق 🎁<br>
+خلّص مهامك اليومية ولف عجلة الحظ كل يوم 🎡<br>
+ومافي سؤال بيتكرر أبداً 🚫🔁
+</div>
+</div>
+
+<div id="game">
+<div class="card">
+<div id="cat"></div>
+<div id="turn" class="center" style="font-weight:bold;color:#bbf7d0"></div>
+<div id="timerWrap"><div id="timerBar"></div></div>
+<div id="q"></div>
+<div id="answers"></div>
+<div id="msg"></div>
+<div class="tools">
+<button class="gold" onclick="useFifty()">✂️ احذف إجابتين<br><span id="fiftyCost">٥٠ 🪙</span></button>
+<button class="gold" onclick="useTime()">⏱️ زيد الوقت<br><span id="timeCost">٣٠ 🪙</span></button>
+<button class="gold" onclick="useHint()">🏘️ اسأل الحلة<br><span id="hintCost">٤٠ 🪙</span></button>
+</div>
+<button class="dark" onclick="endGame()">🏠 ارجع للرئيسية</button>
+</div>
+</div>
+
+<div class="panel" id="rewardPanel"><div class="panelBox">
+<div class="big">🎁</div>
+<h2 style="text-align:center;margin:4px 0;color:#fde68a">صندوق المكافآت</h2>
+<div class="center" id="rewardSummary"></div>
+<div id="rewardList"></div>
+<button class="gold" onclick="claimAllRewards()">🎉 استلم كل المكافآت</button>
+<button class="dark" onclick="closePanel('rewardPanel')">إغلاق</button>
+</div></div>
+
+<div class="panel" id="wheelPanel"><div class="panelBox">
+<h2 style="text-align:center;color:#fde68a">🎡 عجلة الحظ</h2>
+<div class="center" id="wheelText">لفة واحدة كل يوم، والجائزة بتمشي لصندوق المكافآت 🎁</div>
+<div id="wheel">🎡</div>
+<button class="gold" id="spinBtn" onclick="spinWheel()">لف العجلة</button>
+<button class="dark" onclick="closePanel('wheelPanel')">إغلاق</button>
+</div></div>
+
+<div class="panel" id="shopPanel"><div class="panelBox">
+<h2 style="text-align:center;color:#fde68a">🛒 متجر الحلة</h2>
+<div class="center" id="shopCoins"></div>
+<div id="shopList"></div>
+<button class="dark" onclick="closePanel('shopPanel')">إغلاق</button>
+</div></div>
+
+<div class="panel" id="tasksPanel"><div class="panelBox">
+<h2 style="text-align:center;color:#fde68a">📋 مهام يومية</h2>
+<div id="tasksList"></div>
+<button class="dark" onclick="closePanel('tasksPanel')">إغلاق</button>
+</div></div>
+
+<div class="panel" id="boardPanel"><div class="panelBox">
+<h2 style="text-align:center;color:#fde68a">🏆 ترتيب أبطال الحلة</h2>
+<div id="boardList"></div>
+<button class="dark" onclick="closePanel('boardPanel')">إغلاق</button>
+</div></div>
+
+<div class="panel" id="charPanel"><div class="panelBox">
+<h2 style="text-align:center;color:#fde68a">🧑🏾 شخصيتي</h2>
+<div id="charAvatar" style="font-size:90px;text-align:center"></div>
+<div class="center" id="charInfo"></div>
+<input id="nameInput" placeholder="اكتب اسمك">
+<button class="gold" onclick="saveName()">حفظ الاسم</button>
+<div class="grid" style="margin-top:10px">
+<button onclick="cycleAvatar()">غيّر الشكل</button>
+<button onclick="cycleOutfit()">غيّر اللبس</button>
+</div>
+<button class="dark" onclick="closePanel('charPanel')">إغلاق</button>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const DEV_NUMBER='249125476910';
+const BANK=[
+['أمثال','أكمل المثل: الجار قبل...','الدار','المال','السفر','الأكل'],
+['أمثال','أكمل المثل: الصبر...','مفتاح الفرج','بيتعب','ما بينفع','طويل'],
+['أمثال','أكمل المثل: العين ما بتعلى على...','الحاجب','الرأس','الأنف','الجبين'],
+['أمثال','أكمل المثل: من حفر حفرة لأخيه...','وقع فيها','نجا منها','باعها','نساها'],
+['أمثال','أكمل المثل: الوقت كالسيف إن لم تقطعه...','قطعك','نفعك','نساك','وقف'],
+['أمثال','أكمل المثل: خير الكلام ما قل و...','دل','طال','اتكرر','اتنسى'],
+['مدن','عاصمة السودان شنو؟','الخرطوم','أم درمان','بحري','مدني'],
+['مدن','أكبر ميناء في السودان وين؟','بورتسودان','سواكن','كسلا','عطبرة'],
+['مدن','مدينة الجمال والخضرة المشهورة في الشرق؟','كسلا','حلفا','دنقلا','سنار'],
+['مدن','المدينة المشهورة بالقطن ومشروع الجزيرة؟','ود مدني','الأبيض','نيالا','شندي'],
+['مدن','أم درمان بتقع على ياتو جهة من النيل؟','الجهة الغربية','الجهة الشرقية','الجنوب','الشمال'],
+['مدن','مدينة الأبيض مشهورة بشنو؟','الصمغ العربي','الميناء','الدهب بس','البحر'],
+['مدن','النيل الأزرق بيجي من وين؟','إثيوبيا','مصر','تشاد','ليبيا'],
+['مدن','النيل الأبيض بيجي من وين؟','بحيرة فيكتوريا','البحر الأحمر','الصحراء','إريتريا'],
+['مدن','الخرطوم وأم درمان وبحري بيتسموا شنو؟','العاصمة المثلثة','المدن التلاتة الكبار','مثلث النيل','العواصم القديمة'],
+['أكلات','المكون الأساسي في العصيدة شنو؟','الدقيق','الرز','البطاطس','العدس'],
+['أكلات','الكسرة بتتعمل غالباً من شنو؟','الذرة','القمح بس','الرز','الشعير'],
+['أكلات','الويكة بتتعمل من شنو؟','البامية المجففة','الملوخية','السبانخ','الرجلة'],
+['أكلات','القراصة بتتاكل غالباً مع شنو؟','الدمعة','الشاي','الجبنة','العسل بس'],
+['أكلات','مشروب سوداني مشهور في رمضان؟','الحلو مر','القهوة','الشاي الأخضر','العصير'],
+['أكلات','التقلية بتتعمل من شنو؟','البامية واللحم المفروم','السمك','الدجاج بس','البيض'],
+['أكلات','الجبنة السودانية بتتشرب في شنو؟','الفنجان','الكباية الكبيرة','الصحون','القارورة'],
+['كورة','الهلال والمريخ من ياتو مدينة؟','أم درمان','الخرطوم بحري','مدني','كسلا'],
+['كورة','لون فنيلة الهلال الأساسي شنو؟','أزرق','أحمر','أخضر','أصفر'],
+['كورة','لون فنيلة المريخ الأساسي شنو؟','أحمر','أزرق','أبيض بس','أسود'],
+['كورة','مباراة الهلال والمريخ بتتسمى شنو؟','الديربي','الكلاسيكو','النهائي','الودية'],
+['كورة','كم لاعب أساسي في فريق الكورة؟','١١','٩','١٠','١٢'],
+['كورة','زمن مباراة الكورة كم دقيقة؟','٩٠','٦٠','٨٠','١٢٠'],
+['دين','كم عدد سور القرآن الكريم؟','١١٤','١٠٠','١٢٠','٩٩'],
+['دين','أول سورة في القرآن شنو؟','الفاتحة','البقرة','يس','الإخلاص'],
+['دين','كم عدد أركان الإسلام؟','٥','٤','٦','٣'],
+['دين','شهر الصيام اسمو شنو؟','رمضان','شعبان','رجب','محرم'],
+['دين','ليلة القدر في ياتو شهر؟','رمضان','شوال','ذو الحجة','صفر'],
+['دين','أطول سورة في القرآن شنو؟','البقرة','آل عمران','النساء','المائدة'],
+['دين','كم عدد أجزاء القرآن؟','٣٠','٢٠','٤٠','٢٥'],
+['تاريخ','استقلال السودان كان سنة كم؟','١٩٥٦','١٩٤٥','١٩٦٩','١٩٨٥'],
+['تاريخ','أول رئيس وزراء للسودان بعد الاستقلال؟','إسماعيل الأزهري','جعفر نميري','الصادق المهدي','إبراهيم عبود'],
+['تاريخ','أهرامات مروي موجودة في ياتو بلد؟','السودان','مصر','إثيوبيا','ليبيا'],
+['تاريخ','مملكة كوش كانت وين؟','شمال السودان','جنوب مصر بس','تشاد','إريتريا'],
+['عام','أكبر كوكب في المجموعة الشمسية؟','المشتري','زحل','الأرض','المريخ'],
+['عام','أقرب كوكب للشمس شنو؟','عطارد','الزهرة','الأرض','المريخ'],
+['عام','الماء بيتكون من هيدروجين وشنو؟','أكسجين','كربون','نيتروجين','حديد'],
+['عام','كم يوم في السنة الكبيسة؟','٣٦٦','٣٦٥','٣٦٠','٣٥٥'],
+['عام','أسرع حيوان بري شنو؟','الفهد','الأسد','الحصان','الغزال'],
+['عام','أكبر محيط في العالم شنو؟','الهادئ','الأطلسي','الهندي','المتجمد'],
+['عام','عاصمة مصر شنو؟','القاهرة','الإسكندرية','الجيزة','الأقصر'],
+['عام','عاصمة السعودية شنو؟','الرياض','جدة','مكة','المدينة'],
+['عام','كم قارة في العالم؟','٧','٥','٦','٨'],
+['ضحك الحلة','صاحبك قال ليك خمسة دقايق وبجي، معناها شنو؟','استنى كتير','هو في الباب','ما بجي أبداً','وصل خلاص'],
+['ضحك الحلة','أمك قالت ليك جيب عيش من الدكان، أول حاجة تعملها شنو؟','تمشي طوالي','تنوم','تلعب كورة','تتفرج تلفزيون'],
+['ضحك الحلة','الشاي لو بقى خفيف شديد بنسميهو شنو؟','شاي موية','شاي تقيل','قهوة','عصير'],
+['ضحك الحلة','الكهربا قطعت وانت بتتفرج، أول كلمة بتقولها شنو؟','يا ساتر','مبروك','أحسن','ما مشكلة'],
+['ضحك الحلة','صاحبك استلف منك قروش وقال بكرة، بكرة دي متين؟','الله أعلم','بكرة عديل','بعد ساعة','الليلة'],
+['حساب','١٥ + ٢٧ = كم؟','٤٢','٤٠','٤٥','٣٢'],
+['حساب','٩ × ٨ = كم؟','٧٢','٦٤','٨١','٥٦'],
+['حساب','١٠٠ - ٣٧ = كم؟','٦٣','٧٣','٥٣','٦٧'],
+['حساب','١٢ × ٥ = كم؟','٦٠','٥٥','٦٥','٧٠'],
+['حساب','نص الـ ٩٠ كم؟','٤٥','٤٠','٥٠','٣٥']
+];
+const AVATARS=['🧑🏾','👩🏾','🧔🏾','👦🏾','👧🏾','🕶️','👑','🦁'];
+const OUTFITS=['جلابية بيضاء 🤍','فنيلة الهلال 🔵','فنيلة المريخ 🔴',
+ 'لبس أخضر فخم 💚','بدلة سوداء 🖤','طاقية وسديري 🇸🇩','تاج الملك 👑'];
+let S;
+try{S=JSON.parse(localStorage.getItem('hala_save'))}catch(e){}
+if(!S)S={coins:100,points:0,level:1,seen:[],giftDay:'',dailyDay:'',best:0,
+muted:false,rewards:[],wheelDay:'',name:'بطل الحلة',avatar:0,outfit:0,
+inv:{heart:0,fifty:0,time:0,hint:0},tasks:null,survivalBest:0};
+if(!S.rewards)S.rewards=[];
+if(!S.inv)S.inv={heart:0,fifty:0,time:0,hint:0};
+if(S.avatar===undefined){S.avatar=0;S.outfit=0;S.name='بطل الحلة'}
+const todayStr=()=>new Date().toDateString();
+function freshTasks(){
+ return{date:todayStr(),answered:0,correct:0,bestStreak:0,
+  claimed:{a:false,c:false,s:false}};
+}
+if(!S.tasks||S.tasks.date!==todayStr())S.tasks=freshTasks();
+let mode='solo',hearts=3,score=0,round=0,timeLeft=15,timer=null,
+current=null,locked=false,turn=1,score1=0,score2=0,usedHint=false,
+streak=0,speedLeft=60;
+const seen=new Set(S.seen);
+function save(){
+ S.seen=[...seen].slice(-3000);
+ localStorage.setItem('hala_save',JSON.stringify(S));
+}
+function title(){
+ return S.points>=5000?'ملك الحلة 👑':S.points>=3000?'شيخ الحلة':
+ S.points>=1500?'العمدة':S.points>=600?'الشفت':'ود الحلة';
+}
+function pendingRewards(){return S.rewards.filter(r=>!r.claimed)}
+function hud(){
+ $('coins').textContent=S.coins;
+ $('points').textContent=S.points;
+ $('hearts').textContent=hearts;
+ $('title').textContent=title();
+ $('avatarBox').textContent=AVATARS[S.avatar];
+ $('playerName').textContent=S.name;
+ $('outfitText').textContent=OUTFITS[S.outfit];
+ $('levelText').textContent='المرحلة '+S.level+' - '+title();
+ $('seenText').textContent='جاوبت على '+seen.size+' سؤال مختلف، ومافي واحد اتكرر 🚫🔁';
+ $('muteBtn').textContent=S.muted?'🔇 الصوت مقفول':'🔊 الصوت شغال';
+ const n=pendingRewards().length;
+ $('rewardBadge').textContent=n;
+ $('rewardBadge').style.display=n?'block':'none';
+ $('rewardFab').classList.toggle('shake',n>0);
+ $('rewardCountText').textContent=n?'('+n+' مستنياك 🔴)':'(فاضي)';
+ $('fiftyCost').textContent=S.inv.fifty?'مجاني ×'+S.inv.fifty:'٥٠ 🪙';
+ $('timeCost').textContent=S.inv.time?'مجاني ×'+S.inv.time:'٣٠ 🪙';
+ $('hintCost').textContent=S.inv.hint?'مجاني ×'+S.inv.hint:'٤٠ 🪙';
+ const hour=new Date().getHours();
+ const night=hour>=19||hour<6;
+ document.body.classList.toggle('night',night);
+ $('subTitle').textContent=night?'🌙 ليلة التحدي، منو ملك الحلة؟':
+  '☀️ منو ملك الحلة الحقيقي؟ 🇸🇩';
+}
+function toast(m){
+ const t=$('toast');t.textContent=m;t.style.display='block';
+ clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',4000);
+}
+function openPanel(id){$(id).style.display='flex'}
+function closePanel(id){$(id).style.display='none'}
+// صندوق المكافآت
+function addReward(coins,reason){
+ S.rewards.unshift({id:Date.now()+Math.random(),coins,reason,
+  claimed:false,date:new Date().toLocaleString('ar')});
+ S.rewards=S.rewards.slice(0,50);
+ save();hud();
+ toast('🎁 مكافأة جديدة في صندوق المكافآت! اضغط أيقونة 🎁 الفوق');
+}
+function openRewards(){renderRewards();openPanel('rewardPanel')}
+function renderRewards(){
+ const pending=pendingRewards();
+ const total=pending.reduce((t,r)=>t+r.coins,0);
+ $('rewardSummary').innerHTML=pending.length?
+  'عندك <b>'+pending.length+'</b> مكافأة مستنياك، مجموعها <b>'+total+' 🪙</b>':
+  'الصندوق فاضي هسي<br>العب ٥ جولات صاح ورا بعض وحتجيك مكافأة 🎁';
+ $('rewardList').innerHTML=S.rewards.length?S.rewards.map(r=>
+  '<div class="item'+(r.claimed?' done':'')+'">'+
+  '<div class="ico">'+(r.claimed?'✅':'🎁')+'</div>'+
+  '<div><b>'+r.coins+' عملة 🪙</b><small>'+r.reason+'<br>'+r.date+'</small></div>'+
+  (r.claimed?'<b>اتستلمت</b>':
+   '<button class="gold" onclick="claimReward(\''+r.id+'\')">استلم</button>')+
+  '</div>').join(''):'<div class="center">لسه ما كسبت مكافآت</div>';
+}
+function claimReward(id){
+ const r=S.rewards.find(x=>String(x.id)===String(id));
+ if(!r||r.claimed)return;
+ r.claimed=true;S.coins+=r.coins;
+ sndGift();save();hud();renderRewards();
+ toast('🎉 استلمت '+r.coins+' عملة 🪙');
+}
+function claimAllRewards(){
+ const pending=pendingRewards();
+ if(!pending.length)return toast('الصندوق فاضي 🎁 العب وكسّب مكافآت');
+ const total=pending.reduce((t,r)=>t+r.coins,0);
+ pending.forEach(r=>r.claimed=true);
+ S.coins+=total;sndWin();save();hud();renderRewards();
+ toast('🎉 استلمت كل المكافآت: '+total+' عملة 🪙');
+}
+// عجلة الحظ
+function spinWheel(){
+ if(S.wheelDay===todayStr())
+  return toast('لفّيت العجلة الليلة 🎡 ارجع بكرة');
+ S.wheelDay=todayStr();save();
+ const prizes=[
+  {t:'٥٠ عملة',coins:50},{t:'١٠٠ عملة',coins:100},
+  {t:'قلب زيادة',item:'heart'},{t:'٢٠٠ عملة',coins:200},
+  {t:'مساعدة مجانية',item:'fifty'},{t:'٥٠٠ عملة الجائزة الكبرى',coins:500}];
+ const i=Math.floor(Math.random()*6);
+ $('spinBtn').disabled=true;
+ $('wheel').style.transform='rotate('+(1440+i*60+30)+'deg)';
+ sndWin();
+ setTimeout(()=>{
+  $('spinBtn').disabled=false;
+  const p=prizes[i];
+  $('wheelText').textContent='🎡 وقفت على: '+p.t;
+  if(p.coins)addReward(p.coins,'جائزة عجلة الحظ 🎡');
+  else{
+   S.inv[p.item]++;save();hud();
+   toast('🎡 كسبت: '+p.t+'، حتلقاها في المتجر واللعب');
+  }
+ },3300);
+}
+// متجر الحلة
+const SHOP=[
+ {id:'heart',ico:'❤️',name:'قلب زيادة',desc:'يزيد قلوبك في اللعبة الجاية',price:100},
+ {id:'fifty',ico:'✂️',name:'احذف إجابتين',desc:'مساعدة مجانية مرة واحدة',price:60},
+ {id:'time',ico:'⏱️',name:'زيد الوقت',desc:'مساعدة مجانية مرة واحدة',price:40},
+ {id:'hint',ico:'🏘️',name:'اسأل الحلة',desc:'مساعدة مجانية مرة واحدة',price:50}
+];
+function renderShop(){
+ $('shopCoins').innerHTML='عملاتك: <b>'+S.coins+' 🪙</b>';
+ $('shopList').innerHTML=SHOP.map(x=>
+  '<div class="item"><div class="ico">'+x.ico+'</div>'+
+  '<div><b>'+x.name+' × '+(S.inv[x.id]||0)+'</b><small>'+x.desc+'</small></div>'+
+  '<button class="gold" '+(S.coins<x.price?'disabled':'')+
+  ' onclick="buyItem(\''+x.id+'\','+x.price+')">اشتري '+x.price+' 🪙</button></div>'
+ ).join('');
+}
+function buyItem(id,price){
+ if(S.coins<price)return toast('عملاتك ما بتكفي 🪙');
+ S.coins-=price;S.inv[id]++;
+ sndGift();save();hud();renderShop();
+ toast('🛒 اشتريتها! عندك هسي '+S.inv[id]);
+}
+// مهام يومية
+function renderTasks(){
+ if(S.tasks.date!==todayStr())S.tasks=freshTasks();
+ const t=S.tasks;
+ const rows=[
+  ['a','❓','جاوب على ١٠ أسئلة',t.answered,10,100],
+  ['c','✅','جاوب صاح على ٥ أسئلة',t.correct,5,150],
+  ['s','🔥','اعمل سلسلة ٣ صاح ورا بعض',t.bestStreak,3,200]
+ ];
+ $('tasksList').innerHTML=rows.map(r=>{
+  const done=r[3]>=r[4],claimed=t.claimed[r[0]];
+  return '<div class="item'+(claimed?' done':'')+'"><div class="ico">'+r[1]+'</div>'+
+  '<div><b>'+r[2]+'</b><small>'+Math.min(r[3],r[4])+' من '+r[4]+
+  ' - الجائزة '+r[5]+' 🪙 في الصندوق</small></div>'+
+  (claimed?'<b>اتستلمت ✅</b>':
+   '<button class="gold" '+(done?'':'disabled')+
+   ' onclick="claimTask(\''+r[0]+'\','+r[5]+')">استلم</button>')+'</div>';
+ }).join('');
+}
+function claimTask(key,coins){
+ if(S.tasks.claimed[key])return;
+ S.tasks.claimed[key]=true;save();
+ addReward(coins,'مكافأة مهمة يومية 📋');
+ renderTasks();
+}
+// ترتيب الأبطال
+function renderBoard(){
+ const rivals=[
+  ['العم حاج أحمد',4200],['خالتي فاطمة',3600],['ود الحلة الشفت',2800],
+  ['سارة من أم درمان',2100],['كابو المنافس',1600],['عمر من بحري',900],
+  ['نور من مدني',500],['يوسف الصغير',200]];
+ const all=[...rivals,[S.name+' (إنت)',S.points]]
+  .sort((a,b)=>b[1]-a[1]);
+ $('boardList').innerHTML=all.map((x,i)=>
+  '<div class="item'+(x[0].includes('(إنت)')?'':' done')+'">'+
+  '<div class="ico">'+(i===0?'🥇':i===1?'🥈':i===2?'🥉':'🏅')+'</div>'+
+  '<div><b>'+(i+1)+'- '+x[0]+'</b><small>'+x[1]+' نقطة ⭐</small></div></div>'
+ ).join('');
+}
+// شخصيتي
+function renderChar(){
+ $('charAvatar').textContent=AVATARS[S.avatar];
+ $('charInfo').innerHTML='<b>'+S.name+'</b><br>'+OUTFITS[S.outfit]+
+  '<br>'+title()+' - المرحلة '+S.level+
+  '<br>أحسن صمود في وضع البقاء: '+S.survivalBest+' سؤال 💀';
+ $('nameInput').value=S.name;
+}
+function saveName(){
+ const v=$('nameInput').value.trim();
+ if(!v)return toast('اكتب اسمك أول');
+ S.name=v.slice(0,20);save();hud();renderChar();
+ toast('✅ اتحفظ اسمك يا '+S.name);
+}
+function cycleAvatar(){
+ S.avatar=(S.avatar+1)%AVATARS.length;
+ save();hud();renderChar();
+}
+function cycleOutfit(){
+ if(S.points<300&&S.outfit>=3)
+  return toast('اللبس الفخم بيفتح عند ٣٠٠ نقطة ⭐');
+ S.outfit=(S.outfit+1)%OUTFITS.length;
+ save();hud();renderChar();
+}
+// الأصوات
+let audioCtx=null;
+function beep(freq,dur,type,vol,delay){
+ if(S.muted)return;
+ try{
+  audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  const t=audioCtx.currentTime+(delay||0);
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type=type||'sine';o.frequency.value=freq;
+  g.gain.setValueAtTime(vol||.15,t);
+  g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g);g.connect(audioCtx.destination);
+  o.start(t);o.stop(t+dur);
+ }catch(e){}
+}
+const sndClick=()=>beep(600,.07,'triangle',.08);
+const sndRight=()=>{[523,659,784,1047].forEach((f,i)=>beep(f,.18,'triangle',.16,i*.09))};
+const sndWrong=()=>{[300,240,180].forEach((f,i)=>beep(f,.22,'sawtooth',.07,i*.12))};
+const sndWin=()=>{[523,659,784,1047,1319,1568].forEach((f,i)=>beep(f,.25,'triangle',.17,i*.11))};
+const sndGift=()=>{[784,988,1175].forEach((f,i)=>beep(f,.2,'sine',.16,i*.1))};
+const sndTick=()=>beep(950,.05,'square',.04);
+document.addEventListener('click',e=>{
+ if(e.target.tagName==='BUTTON')sndClick();
+});
+function toggleMute(){
+ S.muted=!S.muted;hud();save();
+ if(!S.muted)sndClick();
+}
+function contactDev(){
+ const text='سلام، أنا بلعب تطبيق تحدي الحلة 🏆'+
+  '\nاسمي: '+S.name+
+  '\nلقبي: '+title()+
+  '\nنقاطي: '+S.points+
+  '\nعملاتي: '+S.coins+
+  '\nعندي ملاحظة / اقتراح: ';
+ window.open('https://wa.me/'+DEV_NUMBER+'?text='+
+  encodeURIComponent(text),'_blank');
+}
+const GUIDE_NAMES=['العم حاج أحمد','خالتي فاطمة','ود الحلة','العمدة','ست الشاي'];
+const GUIDE_GOOD=['يا سلام عليك','إنت شفت عديل','الحلة كلها فخورة بيك',
+ 'دي إجابة ملوك','مخك شغال نار','واصل كده يا بطل','أحلى لاعب في الحلة'];
+const GUIDE_BAD=['معليش، الجاية أحسن','ركز شوية يا بطل','الحلة زعلت منك حبة',
+ 'دي كانت ساهلة والله','ما تستسلم، واصل','الغلط بيعلّم'];
+const guideSeen=new Set();
+function guideSay(good){
+ const list=good?GUIDE_GOOD:GUIDE_BAD;
+ for(let i=0;i<100;i++){
+  const txt=GUIDE_NAMES[Math.floor(Math.random()*GUIDE_NAMES.length)]+': '+
+   list[Math.floor(Math.random()*list.length)]+
+   (streak>=3&&good?' 🔥 سلسلة '+streak+' إجابات صاح ورا بعض!':'');
+  if(!guideSeen.has(txt)){
+   guideSeen.add(txt);
+   $('msg').textContent+='\n'+txt;
+   return;
+  }
+ }
+}
+function shuffle(a){
+ a=[...a];
+ for(let i=a.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+function generated(){
+ const a=3+Math.floor(Math.random()*90),b=3+Math.floor(Math.random()*90);
+ const op=Math.random()<.5?'+':'×';
+ const ans=op==='+'?a+b:a*b;
+ return{cat:'حساب',q:a+' '+op+' '+b+' = كم؟',key:'حساب|'+a+op+b,
+  answers:shuffle([ans,ans+2,ans-3,ans+10].map(String)),right:String(ans)};
+}
+function nextQuestion(){
+ const fresh=BANK.filter(x=>!seen.has(x[0]+'|'+x[1]));
+ if(fresh.length&&Math.random()<.85){
+  const x=fresh[Math.floor(Math.random()*fresh.length)];
+  seen.add(x[0]+'|'+x[1]);save();
+  return{cat:x[0],q:x[1],answers:shuffle(x.slice(2)),right:x[2]};
+ }
+ for(let i=0;i<200;i++){
+  const g=generated();
+  if(!seen.has(g.key)){seen.add(g.key);save();return g}
+ }
+ const g=generated();seen.add(g.key+'|'+Date.now());save();return g;
+}
+function startGame(m){
+ mode=m;score=0;round=0;turn=1;score1=0;score2=0;streak=0;speedLeft=60;
+ hearts=mode==='survival'?1:3;
+ if(S.inv.heart>0&&mode!=='survival'){
+  hearts+=S.inv.heart;
+  toast('❤️ استخدمت '+S.inv.heart+' قلب زيادة من المتجر');
+  S.inv.heart=0;
+ }
+ if(m==='daily'&&S.dailyDay===todayStr())
+  return toast('سؤال اليوم جاوبتو خلاص 🌟 ارجع بكرة');
+ sndWin();
+ $('home').style.display='none';
+ $('game').style.display='block';
+ hud();showQuestion();
+}
+function showQuestion(){
+ clearInterval(timer);
+ locked=false;usedHint=false;round++;
+ current=nextQuestion();
+ $('cat').textContent='🏷️ '+current.cat+' - سؤال '+round+
+  (streak>0?' - 🔥 سلسلة '+streak:'');
+ $('turn').textContent=
+  mode==='friend'?'👥 دور اللاعب '+(turn===1?'الأول 🔵':'التاني 🔴')+
+   ' | النتيجة '+score1+' - '+score2:
+  mode==='speed'?'⏱️ جاوب أكبر عدد في ٦٠ ثانية':
+  mode==='survival'?'💀 وضع البقاء: قلب واحد بس، صمدت '+score+' سؤال':
+  mode==='daily'?'🌟 سؤال اليوم، جائزتو كبيرة':'';
+ $('q').textContent=current.q;
+ $('msg').textContent='';
+ $('answers').innerHTML=current.answers.map(a=>
+  '<button class="ans" onclick="answer(this,\''+a.replace(/'/g,"\\'")+'\')">'+a+'</button>'
+ ).join('');
+ timeLeft=mode==='speed'?speedLeft:15;
+ tick();
+ timer=setInterval(tick,1000);
+}
+function tick(){
+ $('timerBar').style.width=Math.max(0,timeLeft/(mode==='speed'?60:15)*100)+'%';
+ if(timeLeft<=5&&timeLeft>0&&!locked)sndTick();
+ if(timeLeft<=0){clearInterval(timer);answer(null,'');return}
+ timeLeft--;
+ if(mode==='speed')speedLeft=timeLeft;
+}
+function answer(btn,val){
+ if(locked)return;
+ locked=true;clearInterval(timer);
+ if(S.tasks.date!==todayStr())S.tasks=freshTasks();
+ S.tasks.answered++;
+ const right=val===current.right;
+ document.querySelectorAll('.ans').forEach(b=>{
+  b.disabled=true;
+  if(b.textContent===current.right)b.classList.add('right');
+ });
+ if(right){
+  if(btn)btn.classList.add('right');
+  streak++;sndRight();
+  S.tasks.correct++;
+  S.tasks.bestStreak=Math.max(S.tasks.bestStreak,streak);
+  const gain=mode==='daily'?200:20+Math.floor(Math.random()*21);
+  score++;S.coins+=gain;S.points+=mode==='daily'?200:50;
+  if(mode==='friend'){if(turn===1)score1++;else score2++}
+  $('msg').textContent='✅ صاح يا بطل! +'+gain+' 🪙';
+  if(mode==='daily')S.dailyDay=todayStr();
+  if(streak>0&&streak%5===0){
+   const bonus=100+streak*20;
+   setTimeout(()=>{
+    sndGift();
+    addReward(bonus,'مكافأة '+streak+' جولات صاح ورا بعض 🔥');
+   },500);
+  }
+ }else{
+  if(btn)btn.classList.add('wrong');
+  streak=0;hearts--;sndWrong();
+  $('msg').textContent=val?'❌ غلط! الصاح: '+current.right:
+   '⏰ الوقت خلص! الصاح: '+current.right;
+ }
+ guideSay(right);
+ hud();save();
+ setTimeout(()=>{
+  if(mode==='daily')return endGame(true);
+  if(mode==='speed'&&(speedLeft<=0||hearts<=0))return endGame(true);
+  if(hearts<=0)return endGame(true);
+  if(mode==='friend'){
+   if(round>=10)return endGame(true);
+   turn=turn===1?2:1;
+  }
+  if(mode==='solo'&&round>=10){
+   S.level++;sndWin();
+   addReward(150,'مكافأة خلصت المرحلة '+(S.level-1)+' 🏆');
+   toast('🎉 خلصت المرحلة! بقيت في المرحلة '+S.level);
+   round=0;hearts=Math.min(3,hearts+1);
+  }
+  showQuestion();
+ },1900);
+}
+function useFifty(){
+ if(locked)return;
+ if(S.inv.fifty>0)S.inv.fifty--;
+ else if(S.coins>=50)S.coins-=50;
+ else return toast('محتاج ٥٠ عملة 🪙');
+ let removed=0;
+ document.querySelectorAll('.ans').forEach(b=>{
+  if(b.textContent!==current.right&&removed<2){
+   b.style.visibility='hidden';removed++;
+  }
+ });
+ hud();save();
+}
+function useTime(){
+ if(locked)return;
+ if(S.inv.time>0)S.inv.time--;
+ else if(S.coins>=30)S.coins-=30;
+ else return toast('محتاج ٣٠ عملة 🪙');
+ timeLeft+=10;
+ if(mode==='speed')speedLeft+=10;
+ hud();save();toast('⏱️ زاد الوقت ١٠ ثواني');
+}
+function useHint(){
+ if(locked||usedHint)return;
+ if(S.inv.hint>0)S.inv.hint--;
+ else if(S.coins>=40)S.coins-=40;
+ else return toast('محتاج ٤٠ عملة 🪙');
+ usedHint=true;
+ const wrong=[...document.querySelectorAll('.ans')]
+  .filter(b=>b.textContent!==current.right);
+ const guess=Math.random()<.75?current.right:
+  wrong[Math.floor(Math.random()*wrong.length)].textContent;
+ $('msg').textContent='🏘️ الحلة بتقول: الإجابة غالباً "'+guess+'"';
+ hud();save();
+}
+function endGame(finished){
+ clearInterval(timer);
+ $('game').style.display='none';
+ $('home').style.display='block';
+ if(finished){
+  S.best=Math.max(S.best,score);
+  sndWin();
+  if(mode==='survival'){
+   S.survivalBest=Math.max(S.survivalBest,score);
+   if(score>=10)addReward(score*20,'مكافأة صمودك '+score+' سؤال في وضع البقاء 💀');
+   toast('💀 صمدت '+score+' سؤال! أحسن صمود ليك '+S.survivalBest);
+  }else if(mode==='friend')
+   toast(score1===score2?'🤝 تعادل! '+score1+' - '+score2:
+    '🏆 فاز اللاعب '+(score1>score2?'الأول 🔵':'التاني 🔴')+' '+score1+' - '+score2);
+  else toast('🏁 خلصت! جاوبت صاح على '+score+' سؤال');
+ }
+ hud();save();
+}
+function dailyGift(){
+ if(S.giftDay===todayStr())return toast('أخدت هدية الليلة 🎁 ارجع بكرة');
+ S.giftDay=todayStr();
+ const gift=100+Math.floor(Math.random()*201);
+ sndGift();save();
+ addReward(gift,'الهدية اليومية 🎁');
+ openRewards();
+}
+function showHelp(){
+ const h=$('help');
+ h.style.display=h.style.display==='none'?'block':'none';
+}
+hud();
+</script>
+</body>
+</html>
